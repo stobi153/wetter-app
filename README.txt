@@ -1,7 +1,5 @@
-Wetter V0.5.2
+Wetter V0.5.3 – Erinnerungen
 
-Update: index.html und sw.js gemeinsam auf GitHub ersetzen. Manifest und Symbole bleiben unverändert gegenüber V0.5.1. Bei Upgrade von V0.4.1 auch manifest.webmanifest hochladen. README.txt nicht auf GitHub hochladen.
+Update von V0.5.2: index.html und sw.js gemeinsam bei GitHub ersetzen. Manifest und Icons bleiben unverändert. Messwerte und Google-Konfiguration bleiben erhalten.
 
-Statistik > PDF-Bericht erstellen: Zeitraum wählen, PDF speichern. Alternativ Einstellungen > Daten & Sicherung. Berichte enthalten zusammengefasste Messwerte und Diagramm; keine täglichen Tabellen. Alles wird lokal erzeugt.
-
-Vor einem Update aktuelle JSON-Sicherung exportieren. Keine Browserdaten löschen. Google-Konfiguration und Datenspeicher unverändert.
+Einstellungen > Erinnerungen: Tags/Nachts einzeln einschalten und Uhrzeiten wählen. App prüft beim Start, Rückkehr und laufender Nutzung auf fehlende heutige Werte. Systembenachrichtigungen können freigegeben und getestet werden; Hintergrundbetrieb ist abhängig vom Browser. Bei geschlossener PWA kein zuverlässiger zeitgenauer Alarm. Optional ICS-Datei in Kalender importieren und täglichen Alarm prüfen; Kalender erinnert auch wenn Werte schon vorliegen. Bei Änderung der Zeiten alte Kalendereinträge löschen, neu importieren. Einstellungen pro Gerät, nicht über Drive synchronisiert.
