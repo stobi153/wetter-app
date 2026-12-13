@@ -1,5 +1,7 @@
-Wetter V0.5.3 – Erinnerungen
+Wetter V0.5.4 – Google Drive Wiederverbindung
 
-Update von V0.5.2: index.html und sw.js gemeinsam bei GitHub ersetzen. Manifest und Icons bleiben unverändert. Messwerte und Google-Konfiguration bleiben erhalten.
+Update: index.html, sw.js, manifest.webmanifest, icon-192.png, icon-512.png und icon-maskable.png gemeinsam bei GitHub ersetzen. App-ID, Startadresse, Client-ID und Datenstruktur unverändert. Keine persönlichen Messdaten im Paket.
 
-Einstellungen > Erinnerungen: Tags/Nachts einzeln einschalten und Uhrzeiten wählen. App prüft beim Start, Rückkehr und laufender Nutzung auf fehlende heutige Werte. Systembenachrichtigungen können freigegeben und getestet werden; Hintergrundbetrieb ist abhängig vom Browser. Bei geschlossener PWA kein zuverlässiger zeitgenauer Alarm. Optional ICS-Datei in Kalender importieren und täglichen Alarm prüfen; Kalender erinnert auch wenn Werte schon vorliegen. Bei Änderung der Zeiten alte Kalendereinträge löschen, neu importieren. Einstellungen pro Gerät, nicht über Drive synchronisiert.
+In Einstellungen > Google Drive Sync „Google Drive automatisch wiederverbinden“ einschalten (standardmäßig aus; pro Gerät). Bei gültigem Token startet der Abgleich wie zuvor. Bei abgelaufenem Token wird bei der nächsten passenden echten Nutzerinteraktion (Messungen öffnen, Eintrag öffnen, Speichern) ein Google OAuth-Aufruf mit prompt=none versucht, sofern ein bekanntes verbundenes Google-Konto vorhanden ist und die Google-Bibliothek bereit ist. Kein garantierter lautloser Login; Popup kann kurz sichtbar sein. Falls Google ablehnt oder Browser Popup blockiert: manuell Google-Zugriff erneuern. Nach einem Fehlversuch kein weiteres automatisches Popup in derselben App-Sitzung, bis manuell versucht oder Einstellung neu aktiviert wird. Abgleich wartet auf das Schließen der Eingabemaske. Keine neue Cloud-Einrichtung, keine Refresh-Tokens.
+
+Überarbeitetes Wolkensymbol für Web/PWA; Chrome/Android kann installierte Icons verzögert aktualisieren. APK separat neu bauen, um native Launcher-Ressourcen zu ändern.

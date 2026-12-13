@@ -1,6 +1,6 @@
 // Wetter PWA - App code cache only. Never touches local data or Drive.
-const VERSION='0.5.3', CACHE='wetter-v'+VERSION, NOTES=["Tägliche Erinnerungen für Tages- und Nachttemperatur in den Einstellungen.", "App-Pop-up bei fehlenden Werten und optionale Systembenachrichtigungen.", "Kalenderexport für Erinnerungen bei geschlossener Web-App."];
-const ASSETS=['./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon-maskable.png','./datenschutz.html'];
+const VERSION='0.5.4', CACHE='wetter-v'+VERSION, NOTES=["Optionale Google-Drive-Wiederverbindung bei der nächsten Messungsaktion.", "Manuelle Verbindung bleibt als Rückfalllösung erhalten.", "Überarbeitetes Wetter-Symbol mit durchgehendem Wolkenumriss."];
+const ASSETS=['./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon-maskable.png','./datenschutz.html','./icon-192.png?v=054','./icon-512.png?v=054','./icon-maskable.png?v=054'];
 const scoped=path=>new URL(path,self.registration.scope).href;
 self.addEventListener('install',event=>event.waitUntil((async()=>{const cache=await caches.open(CACHE);try{const responses=await Promise.all(ASSETS.map(async path=>{const url=scoped(path),response=await fetch(url,{cache:'reload'});if(!response.ok)throw Error('App file not available: '+path);if(path==='./index.html'){const html=await response.clone().text();if(!html.includes("const APP_VERSION='"+VERSION+"'"))throw Error('App release mismatch; retry after deployment.')}return [url,response]}));await Promise.all(responses.map(([u,r])=>cache.put(u,r)));}catch(e){await caches.delete(CACHE);throw e}})()));
 // A new worker waits until accepted or all old app windows have closed.
