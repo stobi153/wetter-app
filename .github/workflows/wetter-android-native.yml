@@ -28,13 +28,37 @@ jobs:
           fi
           umask 077
           keystore="$RUNNER_TEMP/wetter-signierung.p12"
-          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$keystore"
+          python3 - <<'PY'
+          import os, base64, binascii
+          from pathlib import Path
+          raw = os.environ['KEYSTORE_B64']
+          try:
+              clean = ''.join(raw.split()).encode('ascii')
+              data = base64.b64decode(clean, validate=True)
+              if not data or base64.b64encode(data) != clean:
+                  raise ValueError('invalid encoding')
+          except (ValueError, UnicodeError, binascii.Error):
+              raise SystemExit('::error::WETTER_KEYSTORE_B64 ist kein gueltiges Base64. Secret direkt aus der originalen .p12-Datei erneut uebertragen.')
+          Path(os.environ['RUNNER_TEMP'], 'wetter-signierung.p12').write_bytes(data)
+          print('Base64-Signatur erfolgreich dekodiert (Inhalt bleibt geheim).')
+          PY
           test -s "$keystore"
           echo "WETTER_KEYSTORE_FILE=$keystore" >> "$GITHUB_ENV"
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
+      - name: Signaturschluessel und Passwort pruefen
+        shell: bash
+        env:
+          WETTER_KEYSTORE_PASSWORD: ${{ secrets.WETTER_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if ! keytool -list -alias wetter -storetype PKCS12 -keystore "$WETTER_KEYSTORE_FILE" -storepass:env WETTER_KEYSTORE_PASSWORD >/dev/null 2>&1; then
+            echo '::error::Keystore, Alias wetter oder Passwort ungueltig. Beide Secrets aus den Originaldateien erneut uebertragen.'
+            exit 1
+          fi
+          echo 'Signaturschluessel und Passwort erfolgreich geprueft.'
       - uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: '8.9'
