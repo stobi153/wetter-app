@@ -5,19 +5,28 @@ permissions:
   contents: read
 jobs:
   apk:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: '8.9'
+      - name: Android SDK vorbereiten
+        uses: android-actions/setup-android@v4
+        with:
+          cmdline-tools-version: '12266719'
       - name: Android SDK installieren
-        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+        shell: bash
+        run: |
+          command -v sdkmanager
+          sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+          test -f "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/platforms/android-35/android.jar"
+          test -x "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools/35.0.0/apksigner"
       - name: Quellcode entpacken
         run: unzip -q Wetter_Android_Nativ_V0.5.4_Quellcode.zip -d android-build
       - name: APK kompilieren
@@ -28,12 +37,12 @@ jobs:
         run: |
           mkdir -p ergebnis
           cp android-build/app/build/outputs/apk/debug/app-debug.apk ergebnis/Wetter-Android-V0.5.4-Test-0.2.apk
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs ergebnis/Wetter-Android-V0.5.4-Test-0.2.apk | tee zertifikat.txt
+          "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools/35.0.0/apksigner" verify --print-certs ergebnis/Wetter-Android-V0.5.4-Test-0.2.apk | tee zertifikat.txt
           python3 -c 'import re; from pathlib import Path; s=Path("zertifikat.txt").read_text(); h=re.search(r"certificate SHA-1 digest:\s*([0-9a-fA-F:]+)",s).group(1).replace(":", "").upper(); assert len(h)==40; Path("ergebnis/SHA1.txt").write_text(":".join(h[i:i+2] for i in range(0,40,2))+"\n")'
           echo '### Android OAuth – dieses APK-Build' >> "$GITHUB_STEP_SUMMARY"
           echo 'Paketname: `de.stobi153.wetter.nativeapp`' >> "$GITHUB_STEP_SUMMARY"
           echo "SHA-1: \`$(cat ergebnis/SHA1.txt)\`" >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: Wetter-Android-V0.5.4-Test-0.2
           path: ergebnis/
