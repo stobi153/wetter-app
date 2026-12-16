@@ -1,12 +1,6 @@
-name: Wetter Android V0.5.5
+name: Wetter Android V0.5.6
 on:
   workflow_dispatch:
-    inputs:
-      test_update:
-        description: 'Optional: V0.5.5.1 bauen (nur Update-Test, erst nach V0.5.5 installieren)'
-        type: boolean
-        default: false
-        required: true
 permissions:
   contents: read
 jobs:
@@ -74,29 +68,9 @@ jobs:
           test -f "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/platforms/android-35/android.jar"
           test -x "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools/35.0.0/apksigner"
       - name: Quellcode entpacken
-        run: unzip -q Wetter_Android_Nativ_V0.5.5_Quellcode.zip -d android-build
-      - name: Build-Version wählen
-        shell: bash
-        env:
-          TEST_UPDATE: ${{ inputs.test_update }}
-        run: |
-          set -euo pipefail
-          version=0.5.5
-          if [[ "$TEST_UPDATE" == 'true' ]]; then
-            version=0.5.5.1
-            python3 - <<'PY'
-          from pathlib import Path
-          root=Path('android-build/app')
-          files={root/'build.gradle': [('versionCode 3','versionCode 4'), ('0.5.5-android.3','0.5.5.1-android.4')], root/'src/main/assets/index.html': [('0.5.5','0.5.5.1'), ('Android 0.3','Android 0.4')], root/'src/main/java/de/stobi153/wetter/ReminderActivity.java': [('Android 0.3','Android 0.4')]}
-          for path, pairs in files.items():
-              source=path.read_text()
-              for old,new in pairs:
-                  assert old in source, (path,old)
-                  source=source.replace(old,new)
-              path.write_text(source)
-          PY
-          fi
-          echo "APK_NAME=Wetter-Android-V${version}" >> "$GITHUB_ENV"
+        run: unzip -q Wetter_Android_Nativ_V0.5.6_Quellcode.zip -d android-build
+      - name: Build-Version festlegen
+        run: echo "APK_NAME=Wetter-Android-V0.5.6" >> "$GITHUB_ENV"
       - name: APK mit dauerhaftem Schlüssel kompilieren
         working-directory: android-build
         env:
