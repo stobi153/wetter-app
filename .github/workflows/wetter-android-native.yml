@@ -1,6 +1,12 @@
-name: Wetter Android V0.5.4
+name: Wetter Android V0.5.5
 on:
   workflow_dispatch:
+    inputs:
+      test_update:
+        description: 'Optional: V0.5.5.1 bauen (nur Update-Test, erst nach V0.5.5 installieren)'
+        type: boolean
+        default: false
+        required: true
 permissions:
   contents: read
 jobs:
@@ -9,6 +15,22 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v6
+      - name: Dauerhafte Signatur vorbereiten
+        shell: bash
+        env:
+          KEYSTORE_B64: ${{ secrets.WETTER_KEYSTORE_B64 }}
+          WETTER_KEYSTORE_PASSWORD: ${{ secrets.WETTER_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$KEYSTORE_B64" || -z "$WETTER_KEYSTORE_PASSWORD" ]]; then
+            echo '::error::Bitte zuerst die beiden Repository-Secrets WETTER_KEYSTORE_B64 und WETTER_KEYSTORE_PASSWORD einrichten.'
+            exit 1
+          fi
+          umask 077
+          keystore="$RUNNER_TEMP/wetter-signierung.p12"
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$keystore"
+          test -s "$keystore"
+          echo "WETTER_KEYSTORE_FILE=$keystore" >> "$GITHUB_ENV"
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -28,22 +50,62 @@ jobs:
           test -f "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/platforms/android-35/android.jar"
           test -x "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools/35.0.0/apksigner"
       - name: Quellcode entpacken
-        run: unzip -q Wetter_Android_Nativ_V0.5.4_Quellcode.zip -d android-build
-      - name: APK kompilieren
-        working-directory: android-build
-        run: gradle --no-daemon :app:assembleDebug
-      - name: APK und SHA-1 bereitstellen
+        run: unzip -q Wetter_Android_Nativ_V0.5.5_Quellcode.zip -d android-build
+      - name: Build-Version wählen
         shell: bash
+        env:
+          TEST_UPDATE: ${{ inputs.test_update }}
         run: |
+          set -euo pipefail
+          version=0.5.5
+          if [[ "$TEST_UPDATE" == 'true' ]]; then
+            version=0.5.5.1
+            python3 - <<'PY'
+          from pathlib import Path
+          root=Path('android-build/app')
+          files={root/'build.gradle': [('versionCode 3','versionCode 4'), ('0.5.5-android.3','0.5.5.1-android.4')], root/'src/main/assets/index.html': [('0.5.5','0.5.5.1'), ('Android 0.3','Android 0.4')], root/'src/main/java/de/stobi153/wetter/ReminderActivity.java': [('Android 0.3','Android 0.4')]}
+          for path, pairs in files.items():
+              source=path.read_text()
+              for old,new in pairs:
+                  assert old in source, (path,old)
+                  source=source.replace(old,new)
+              path.write_text(source)
+          PY
+          fi
+          echo "APK_NAME=Wetter-Android-V${version}" >> "$GITHUB_ENV"
+      - name: APK mit dauerhaftem Schlüssel kompilieren
+        working-directory: android-build
+        env:
+          WETTER_KEYSTORE_PASSWORD: ${{ secrets.WETTER_KEYSTORE_PASSWORD }}
+        run: gradle --no-daemon :app:assembleDebug
+      - name: APK prüfen und SHA-1 bereitstellen
+        shell: bash
+        env:
+          WETTER_KEYSTORE_PASSWORD: ${{ secrets.WETTER_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
           mkdir -p ergebnis
-          cp android-build/app/build/outputs/apk/debug/app-debug.apk ergebnis/Wetter-Android-V0.5.4-Test-0.2.apk
-          "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools/35.0.0/apksigner" verify --print-certs ergebnis/Wetter-Android-V0.5.4-Test-0.2.apk | tee zertifikat.txt
-          python3 -c 'import re; from pathlib import Path; s=Path("zertifikat.txt").read_text(); h=re.search(r"certificate SHA-1 digest:\s*([0-9a-fA-F:]+)",s).group(1).replace(":", "").upper(); assert len(h)==40; Path("ergebnis/SHA1.txt").write_text(":".join(h[i:i+2] for i in range(0,40,2))+"\n")'
-          echo '### Android OAuth – dieses APK-Build' >> "$GITHUB_STEP_SUMMARY"
+          cp android-build/app/build/outputs/apk/debug/app-debug.apk "ergebnis/$APK_NAME.apk"
+          "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools/35.0.0/apksigner" verify --print-certs "ergebnis/$APK_NAME.apk" | tee zertifikat.txt
+          expected=$(keytool -exportcert -alias wetter -keystore "$WETTER_KEYSTORE_FILE" -storetype PKCS12 -storepass:env WETTER_KEYSTORE_PASSWORD | sha1sum | cut -d ' ' -f1)
+          EXPECTED_SHA1="$expected" python3 - <<'PY'
+          import os,re
+          from pathlib import Path
+          m=re.search(r'certificate SHA-1 digest:\s*([0-9a-fA-F:]+)',Path('zertifikat.txt').read_text())
+          assert m, 'SHA-1 fehlt'
+          h=m.group(1).replace(':','').upper()
+          assert len(h)==40 and h==os.environ['EXPECTED_SHA1'].upper(), 'APK ist nicht mit dem vorgesehenen Schlüssel signiert.'
+          Path('ergebnis/SHA1.txt').write_text(':'.join(h[i:i+2] for i in range(0,40,2))+'\n')
+          PY
+          echo '### Android OAuth – dauerhafte Signatur' >> "$GITHUB_STEP_SUMMARY"
           echo 'Paketname: `de.stobi153.wetter.nativeapp`' >> "$GITHUB_STEP_SUMMARY"
           echo "SHA-1: \`$(cat ergebnis/SHA1.txt)\`" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v6
         with:
-          name: Wetter-Android-V0.5.4-Test-0.2
+          name: ${{ env.APK_NAME }}
           path: ergebnis/
           if-no-files-found: error
+      - name: Temporären Signaturschlüssel entfernen
+        if: always()
+        shell: bash
+        run: rm -f "$RUNNER_TEMP/wetter-signierung.p12"
