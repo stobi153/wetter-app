@@ -1,1 +1,33 @@
-{"id":"./?app=wetter","name":"Wetter – Temperaturtagebuch","short_name":"Wetter","lang":"de","start_url":"./?source=pwa","scope":"./","display":"standalone","background_color":"#101114","theme_color":"#101114","icons":[{"src":"icon-192.png?v=054","sizes":"192x192","type":"image/png","purpose":"any"},{"src":"icon-512.png?v=054","sizes":"512x512","type":"image/png","purpose":"any"},{"src":"icon-maskable.png?v=054","sizes":"512x512","type":"image/png","purpose":"maskable"}],"prefer_related_applications":false}
+{
+  "id": "/wetter-app/temperaturtagebuch",
+  "name": "Wetter – Temperaturtagebuch",
+  "short_name": "Wettertagebuch",
+  "lang": "de",
+  "start_url": "/wetter-app/index.html?app=wettertagebuch",
+  "scope": "/wetter-app/",
+  "display": "standalone",
+  "background_color": "#101114",
+  "theme_color": "#101114",
+  "icons": [
+    {
+      "src": "/wetter-app/wettertagebuch-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/wetter-app/wettertagebuch-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/wetter-app/wettertagebuch-icon-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "prefer_related_applications": false,
+  "description": "Persönliches Temperaturtagebuch für tägliche Tag- und Nachtmessungen."
+}
