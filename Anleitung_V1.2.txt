@@ -1,0 +1,96 @@
+WETTER – TAGEBUCH V1.2
+Update von V1.1 (Android versionCode 12, Oberfläche 1.2.0)
+
+VOR DEM UPDATE
+- Empfohlen: Vorhandene Messwerte auf Handy und PC als JSON sichern.
+- Die bisherige Wetter-App NICHT deinstallieren, keine Website-Daten löschen.
+- Paketkennung, PWA-ID, Startpfad, Scope, OAuth-Zuordnung, lokale Speicherung
+  und privater Drive-Revisionsdatenbestand bleiben gleich.
+
+ANDROID (GitHub)
+1. Wetter_Android_Update_V1.2.zip entpacken.
+2. Wetter_Android_Nativ_V1.2_Quellcode.zip NICHT nochmals entpacken.
+   Im bestehenden Wetter-GitHub-Repository im Hauptverzeichnis hochladen.
+3. Die bestehende .github/workflows/wetter-android-native.yml durch
+   die gleichnamige neue YML aus diesem Paket ersetzen.
+4. Vorhandene Secrets WETTER_KEYSTORE_B64 und WETTER_KEYSTORE_PASSWORD
+   UNVERÄNDERT lassen. Der Workflow nutzt weiterhin den Alias wetter
+   und prüft die exakte SHA-256-Prüfsumme der neuen Quellcode-ZIP.
+5. Actions > Wetter Android V1.2 - gepruefter Build > Run workflow.
+   Richtigen Branch wählen und den Lauf starten.
+6. Bei grünem Build das Artifact Wetter-Android-V1.2 herunterladen.
+   Die APK aus dem Artifact entpacken und über die bestehende installieren.
+   SHA1.txt mit deinem bisherigen Zertifikats-SHA1 vergleichen. Bei
+   Abweichung zuerst prüfen, keinesfalls die bisherige App deinstallieren.
+7. App starten, unter Einstellungen > Über die App V1.2 kontrollieren.
+
+WEB-APP (GitHub Pages)
+1. Wetter_Web_Update_V1.2.zip entpacken.
+2. index.html, sw.js, manifest.webmanifest, datenschutz.html und die
+   drei wettertagebuch-icon-*.png ins bisherige Pages-Verzeichnis
+   hochladen und gleichnamige Dateien ersetzen. Diese Anleitung nicht
+   auf die Website hochladen.
+3. Pages-Deployment abwarten. Wetter-App öffnen und im Update-Banner
+   Jetzt aktualisieren wählen. Ggf. alle Fenster schließen und neu öffnen.
+4. Einstellungen > Über die App: V1.2. Messwerte und Sync kontrollieren.
+
+NEU IN V1.2
+- Einstellungen > Favoritenleiste: bis zu vier Bereiche auswählen,
+  Reihenfolge per Pfeil ändern, entfernen oder Standard wiederherstellen.
+  Standard: Übersicht, Messungen, Statistik. Wetter = direkte Vorhersage.
+  Nicht ausgewählte Bereiche bleiben über Einstellungen erreichbar.
+- Einen beliebigen der 10 Vorhersagetage antippen. Tageswerte, Sonnenzeiten,
+  Stundenstreifen des gewählten Tags, Detaildiagramme und seitlich scrollbare
+  vollständige Stundentabelle (Temperatur/gefühlt, Regen, Wind/Böen/Richtung,
+  Luftfeuchte, Taupunkt, UV, Druck). Ortszeit; bei Zeitumstellung 23/25 Stunden.
+  Zurück zur 10-Tage-Liste über Pfeil oder Android-Zurück.
+- DWD-Warnungen oberhalb der nächsten 24 Stunden. Amtliche Meldung, Gültigkeit,
+  Warntext und ggf. Verhaltensempfehlungen, keine selbst erzeugten Warnungen.
+  Für ausgewählte deutsche Wetterorte; Abruf per DWD WFS Gemeinde-Warnungen,
+  räumlicher Filter für den gewählten Punkt. Automatisch ca. alle 5 Minuten
+  bei offener Vorhersage; kein Hintergrund-Warnalarm. Internet vorausgesetzt.
+  Abgelaufene Meldungen werden entfernt; bei fehlender/veralteter Antwort
+  keine Entwarnung. Amtliche Warnlage kann im Browser direkt geöffnet werden.
+  Web-App benötigt CORS-Erlaubnis des DWD; sonst erklärt sie den fehlenden
+  Abruf und bietet den direkten DWD-Link. Kein zusätzlicher Server nötig.
+- Android-Widget: Wetter antippen öffnet direkt die Vorhersage. Datum bleibt
+  mit Kalender verknüpft. Transparenz und übrige Widget-Einstellungen bleiben.
+  Eine fällige, noch lokal offene Messung erscheint unter dem Datum und
+  ersetzt dort vorübergehend den optionalen Kalendertermin. Antippen bringt
+  direkt zur passenden Eingabe. Nach Speichern wird der Hinweis aktualisiert.
+  Bei nicht bekanntem Datenstand: „Messung prüfen“ statt „offen“.
+  Native System-Erinnerungen bleiben unverändert. Android kann Alarme und
+  Hintergrundaktualisierungen verzögern. Nach dem Update App einmal öffnen.
+- Wetter und Warnungen bleiben immer von eigenen Messungen, Statistik, PDF,
+  CSV, Drive- und WebDAV-Datensatz getrennt. Keine neuen Berechtigungen.
+- Favoriten, Warnungszwischenspeicher und Vorhandenseins-Markierungen für
+  Widget-Erinnerungen sind nur lokal; keine Synchronisierung dieser Daten.
+
+PRÜFUNG NACH INSTALLATION
+1. V1.2 unter Einstellungen > Über die App prüfen, vorhandene Einträge und
+   Drive-Abgleich kontrollieren.
+2. Wetter als Favorit hinzufügen, Reihenfolge ändern, App schließen/öffnen.
+3. In der 10-Tage-Prognose morgen und den letzten Tag antippen; Stunden und
+   Detaildiagramme prüfen, zurück wechseln. Bei Flugmodus muss der letzte
+   gespeicherte Stand klar erkennbar bleiben.
+4. Eine DWD-Warnung, sofern vorhanden, antippen; Gültigkeit und Warntext
+   prüfen. Mit fehlendem Internet / nicht verfügbarem Dienst muss der
+   Warnstatus eindeutig sein. Bei PC-Ausfall amtlichen DWD-Link benutzen.
+5. Erinnerungen für einen noch fehlenden Wert ein paar Minuten in die
+   Zukunft einstellen. App normal schließen, Widget beobachten. Nach
+   Eintritt der Erinnerung Widget-Hinweis antippen, Messung speichern.
+   Hinweis muss verschwinden, Kalender und Wetter wieder normal nutzbar.
+   Bei Test mit bereits vorhandenen Messungen bewusst keine Testwerte
+   überschreiben; gegebenenfalls auf den nächsten Tag warten.
+6. Widget-Wettersymbol antippen (auch bei geschlossener App), direkt die
+   Vorhersage erwarten. Wenn kein Ort gewählt ist, Ort in Einstellungen wählen.
+
+ENTWICKLERPRÜFUNGEN
+- JavaScript-Modelltests: Altbestand, Prognosedaten, 10 Tage und 24 Stunden,
+  vollständige Tagesfilter inkl. Sommer-/Winterzeit, Favoriten, DWD-Parser
+  mit Testdaten, Warnstatus offline/veraltet und Widget-Statusflags bestanden.
+- Java-Syntax und XML geprüft; Entscheidungslogik Widget isoliert geprüft.
+- ZIP, Versionsnummer, Quellcode-SHA-256 und Workflow geprüft.
+- Kein echter Android-Gerätetest oder live DWD-Abruf in der Build-Umgebung
+  möglich. GitHub Actions erzeugt und signiert wie bisher die tatsächliche APK.
+  Insbesondere DWD-Netzantwort und PC-CORS bitte auf deinen Geräten testen.
