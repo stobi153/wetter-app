@@ -1,0 +1,90 @@
+WETTER – TAGEBUCH V1.1
+Update von V1.0 (Android versionCode 11, Oberfläche 1.1.0)
+
+VOR DEM UPDATE
+- Empfohlen: Vorhandene Messwerte auf Handy und PC als JSON sichern.
+- Die bisherige Wetter-App NICHT deinstallieren, keine Website-Daten löschen.
+- Paketkennung, PWA-ID, Startpfad, Scope, OAuth-Zuordnung, lokale Speicherung
+  und privater Drive-Revisionsdatenbestand bleiben gleich.
+
+ANDROID (GitHub)
+1. Wetter_Android_Update_V1.1.zip entpacken.
+2. Wetter_Android_Nativ_V1.1_Quellcode.zip NICHT nochmals entpacken.
+   Im bestehenden Wetter-GitHub-Repository im Hauptverzeichnis hochladen.
+3. Die bestehende .github/workflows/wetter-android-native.yml durch
+   die gleichnamige neue YML aus diesem Paket ersetzen.
+4. Vorhandene Secrets WETTER_KEYSTORE_B64 und WETTER_KEYSTORE_PASSWORD
+   UNVERÄNDERT lassen. Der Workflow nutzt weiterhin den Alias wetter
+   und prüft die exakte SHA-256-Prüfsumme der neuen Quellcode-ZIP.
+5. Actions > Wetter Android V1.1 - gepruefter Build > Run workflow.
+   Richtigen Branch wählen und den Lauf starten.
+6. Bei grünem Build das Artifact Wetter-Android-V1.1 herunterladen.
+   Die APK aus dem Artifact entpacken und über die bestehende installieren.
+   SHA1.txt mit deinem bisherigen Zertifikats-SHA1 vergleichen. Bei
+   Abweichung zuerst prüfen, keinesfalls die bisherige App deinstallieren.
+7. App starten, unter Einstellungen > Über die App V1.1 kontrollieren.
+
+WEB-APP (GitHub Pages)
+1. Wetter_Web_Update_V1.1.zip entpacken.
+2. index.html, sw.js, manifest.webmanifest, datenschutz.html und die
+   drei wettertagebuch-icon-*.png ins bisherige Pages-Verzeichnis
+   hochladen und gleichnamige Dateien ersetzen. Diese Anleitung nicht
+   auf die Website hochladen.
+3. Pages-Deployment abwarten. Wetter-App öffnen und im Update-Banner
+   Jetzt aktualisieren wählen. Ggf. alle Fenster schließen und neu öffnen.
+4. Einstellungen > Über die App: V1.1. Messwerte und Sync kontrollieren.
+
+NEUE WETTERDETAILS
+- Auf der Übersichtsseite die vollständige Wetterkachel antippen.
+  Ein Zurück-Button und der Menüpunkt Übersicht führen zurück ins Tagebuch.
+- Aktuelle Temperatur, Gefühlte Temperatur und Tages-Maximum/Minimum.
+- Jetzt plus 24 zukünftige Stunden: mit dem Finger seitlich wischen,
+  auf dem PC die Pfeile nutzen oder den fokussierten Streifen scrollen.
+- 10-Tage-Prognose: Wetterzustand, Niederschlagswahrscheinlichkeit
+  (Tagesmaximum), Tiefst- und Höchstwerte.
+- Aktuelle Windgeschwindigkeit, Richtung (Wind aus ...), Böen,
+  Luftfeuchtigkeit, Taupunkt, UV-Index sowie Luftdruck auf Meereshöhe.
+- Sonnenaufgang und Sonnenuntergang samt schematischem Tageslichtbogen.
+- Stündliche Detailansicht: Niederschlag (mm und Wahrscheinlichkeit),
+  Wind (Geschwindigkeit und Böen), Luftfeuchtigkeit (inkl. Taupunkt),
+  Temperatur (inkl. gefühlte Temperatur). Jede Reihe ist verschiebbar.
+- Handy: untereinander. Breites Tablet/PC: zwei übersichtliche Spalten.
+- Aktualisierung oben rechts; automatische Aktualisierung bei sichtbarer
+  Detailansicht nach ca. 30 min, bei Öffnen bzw. Rückkehr falls nötig.
+- Vorhersage bezieht sich auf den gewählten Ort und dessen Zeitzone.
+  Bei Netzfehler: gespeicherter Stand dieses Orts mit Datum/Uhrzeit,
+  keine erfundenen Daten. Abgelaufene Vorhersagetage werden ausgeblendet.
+- Wetterdaten: Open-Meteo, private nichtkommerzielle Nutzung.
+  Modellwerte sind keine eigenen Wetterstation-Messungen.
+
+SICHERHEIT DER MESSWERTE
+- Die Wettervorhersage besitzt einen getrennten gerätelokalen Cache.
+  Keine Vorhersage in Messhistorie, Statistik, PDF, CSV oder Drive/WebDAV.
+- Android-Wetterwidget nutzt weiterhin seinen bisherigen leichten
+  Hintergrundabruf. Bei Abruf der Vorhersage wird der aktuelle Wetterwert
+  auch für das Widget gespeichert und der Widgetstand aktualisiert.
+  Keine neuen Berechtigungen.
+- Ortswechsel verwirft die Vorhersage des vorherigen Ortes.
+- Erinnerungen, Widget-Einstellungen, Drive, WebDAV und Messdatenformat
+  bleiben unverändert.
+
+EMPFOHLENER TEST
+1. Handy und PC nacheinander aktualisieren; vorhandene Daten prüfen.
+2. Wetterkachel öffnen. Stunden bis zum nächsten Tag verschieben.
+3. Regen-, Wind-, Feuchtigkeits- und Temperaturdetails umschalten.
+4. Handy im Hoch-/Querformat und PC ausprobieren, Hell-/Dunkelmodus.
+5. Wetterort wechseln; keine Daten vom vorherigen Ort anzeigen.
+6. Vorhersage laden, Internet deaktivieren und erneut öffnen.
+   Letzter Stand muss erkennbar bleiben. Internet wieder einschalten.
+7. Widget und Erinnerungen wie bisher kontrollieren, Tastatur-/Zurück-
+   Bedienung prüfen. Messwert auf einem Gerät speichern, Sync prüfen.
+
+PRÜFSTAND
+Automatische JavaScript-Modelltests mit simulierten Open-Meteo-Antworten:
+24 Stunden, 10 Tage, Zeitzone, vier Diagramme, Offline-/Cache-Verhalten,
+Ortswechsel und Datenmodell-/Revisionsregression erfolgreich.
+Native Bridge-Vertrag simuliert; XML/JS/YAML-/ZIP-Prüfung.
+Manifest, Widget und Erinnerungsklassen bytegleich zu V1.0.
+Ein echter Android-Build erfolgt in deinem GitHub-Workflow. Kein reales
+Android-Gerät, kein visueller Browser-Test und kein zuverlässiger
+Live-Abruf von Open-Meteo in dieser Build-Umgebung verfügbar.
