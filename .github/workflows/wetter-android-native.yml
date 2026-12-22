@@ -1,5 +1,5 @@
-name: Wetter Android V1.0 - gepruefter Build
-run-name: Wetter V1.0 | ${{ github.ref_name }} | Build ${{ github.run_number }}
+name: Wetter Android V1.1 - gepruefter Build
+run-name: Wetter V1.1 | ${{ github.ref_name }} | Build ${{ github.run_number }}
 on:
   workflow_dispatch:
 permissions:
@@ -10,22 +10,22 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v6
-      - name: Quellcode V1.0 pruefen und entpacken
+      - name: Quellcode V1.1 pruefen und entpacken
         shell: bash
         run: |
           set -euo pipefail
           echo "Branch: $GITHUB_REF_NAME | Commit: $GITHUB_SHA"
-          source_zip="Wetter_Android_Nativ_V1.0_Quellcode.zip"
+          source_zip="Wetter_Android_Nativ_V1.1_Quellcode.zip"
           if [[ ! -f "$source_zip" ]]; then
             echo "::error::Bitte $source_zip unveraendert ins Hauptverzeichnis des Repositorys hochladen."
             exit 1
           fi
-          echo '142d8e3da1d1852116e4b1475451a580b5fa6f1fe99e87730a3f0529e382f3b0  Wetter_Android_Nativ_V1.0_Quellcode.zip' | sha256sum --check
+          echo '379915d3542604a61d814c13e0376f85b9dfc503c4ed0e16de9d0f990ea6726c  Wetter_Android_Nativ_V1.1_Quellcode.zip' | sha256sum --check
           unzip -tq "$source_zip"
           unzip -q "$source_zip" -d android-build
-          grep -Fq "versionName '1.0.0'" android-build/app/build.gradle
-          grep -Eq '^[[:space:]]*versionCode 10[[:space:]]*$' android-build/app/build.gradle
-          grep -Fq "const APP_VERSION='1.0.0', APP_LABEL='V1.0';" android-build/app/src/main/assets/index.html
+          grep -Fq "versionName '1.1.0'" android-build/app/build.gradle
+          grep -Eq '^[[:space:]]*versionCode 11[[:space:]]*$' android-build/app/build.gradle
+          grep -Fq "const APP_VERSION='1.1.0', APP_LABEL='V1.1';" android-build/app/src/main/assets/index.html
           grep -Fq "wetter-dialog-in" android-build/app/src/main/assets/index.html
           grep -Fq "pageMotion=main.animate" android-build/app/src/main/assets/index.html
           grep -Fq 'data-wetter-input="pointer"' android-build/app/src/main/assets/index.html
@@ -37,7 +37,11 @@ jobs:
           grep -Fq 'ALL=2' android-build/app/src/main/java/de/stobi153/wetter/ReminderScheduler.java
           grep -Fq 'WeatherCache.refresh' android-build/app/src/main/java/de/stobi153/wetter/WeatherWorker.java
           grep -Fq 'Wetter – Tagebuch' android-build/app/src/main/AndroidManifest.xml
-          echo 'Quellcode bestaetigt: V1.0 (versionCode 10)'
+          grep -Fq 'function renderWeather()' android-build/app/src/main/assets/index.html
+          grep -Fq 'WX_FORECAST_KEY' android-build/app/src/main/assets/index.html
+          grep -Fq 'WeatherCache.forecast' android-build/app/src/main/java/de/stobi153/wetter/MainActivity.java
+          grep -Fq 'FORECAST_HOURLY' android-build/app/src/main/java/de/stobi153/wetter/WeatherCache.java
+          echo 'Quellcode bestaetigt: V1.1 (versionCode 11)'
       - name: Dauerhafte Signatur vorbereiten
         shell: bash
         env:
@@ -97,7 +101,7 @@ jobs:
           test -f "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/platforms/android-35/android.jar"
           test -x "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools/35.0.0/apksigner"
       - name: Build-Version festlegen
-        run: echo "APK_NAME=Wetter-Android-V1.0" >> "$GITHUB_ENV"
+        run: echo "APK_NAME=Wetter-Android-V1.1" >> "$GITHUB_ENV"
       - name: APK mit dauerhaftem Schlüssel kompilieren
         working-directory: android-build
         env:
@@ -113,9 +117,9 @@ jobs:
           cp android-build/app/build/outputs/apk/debug/app-debug.apk "ergebnis/$APK_NAME.apk"
           apk="ergebnis/$APK_NAME.apk"
           "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools/35.0.0/aapt" dump badging "$apk" > apk-badging.txt
-          grep -F "package: name='de.stobi153.wetter.nativeapp' versionCode='10' versionName='1.0.0'" apk-badging.txt
+          grep -F "package: name='de.stobi153.wetter.nativeapp' versionCode='11' versionName='1.1.0'" apk-badging.txt
           unzip -p "$apk" assets/index.html | cmp - android-build/app/src/main/assets/index.html
-          printf 'Version: V1.0\nAndroid versionCode: 10\nCommit: %s\n' "$GITHUB_SHA" > ergebnis/Build-Info.txt
+          printf 'Version: V1.1\nAndroid versionCode: 11\nCommit: %s\n' "$GITHUB_SHA" > ergebnis/Build-Info.txt
           echo 'APK-Version und eingebettete Oberflaeche erfolgreich verifiziert.'
           "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools/35.0.0/apksigner" verify --print-certs "ergebnis/$APK_NAME.apk" | tee zertifikat.txt
           expected=$(keytool -exportcert -alias wetter -keystore "$WETTER_KEYSTORE_FILE" -storetype PKCS12 -storepass:env WETTER_KEYSTORE_PASSWORD | sha1sum | cut -d ' ' -f1)
@@ -128,8 +132,8 @@ jobs:
           assert len(h)==40 and h==os.environ['EXPECTED_SHA1'].upper(), 'APK ist nicht mit dem vorgesehenen Schlüssel signiert.'
           Path('ergebnis/SHA1.txt').write_text(':'.join(h[i:i+2] for i in range(0,40,2))+'\n')
           PY
-          echo '### Wetter V1.0 – APK-Version und Inhalt verifiziert' >> "$GITHUB_STEP_SUMMARY"
-          echo 'Android versionCode: 10' >> "$GITHUB_STEP_SUMMARY"
+          echo '### Wetter V1.1 – APK-Version und Inhalt verifiziert' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Android versionCode: 11' >> "$GITHUB_STEP_SUMMARY"
           echo 'Paketname: `de.stobi153.wetter.nativeapp`' >> "$GITHUB_STEP_SUMMARY"
           echo "SHA-1: \`$(cat ergebnis/SHA1.txt)\`" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v6
