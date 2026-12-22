@@ -1,0 +1,131 @@
+WETTER – TAGEBUCH V1.4
+Update von V1.3 (Android versionCode 14, Oberfläche 1.4.0)
+
+VOR DEM UPDATE
+- Empfohlen: Vorhandene Messwerte auf Handy und PC als JSON sichern.
+- Die bisherige Wetter-App NICHT deinstallieren, keine Website-Daten löschen.
+- Paketkennung, PWA-ID, Startpfad, Scope, OAuth-Zuordnung, lokale Speicherung
+  und privater Drive-Revisionsdatenbestand bleiben gleich.
+
+ANDROID (GitHub)
+1. Wetter_Android_Update_V1.4.zip entpacken.
+2. Wetter_Android_Nativ_V1.4_Quellcode.zip NICHT nochmals entpacken.
+   Im bestehenden Wetter-GitHub-Repository im Hauptverzeichnis hochladen.
+3. Die bestehende .github/workflows/wetter-android-native.yml durch
+   die gleichnamige neue YML aus diesem Paket ersetzen.
+4. Vorhandene Secrets WETTER_KEYSTORE_B64 und WETTER_KEYSTORE_PASSWORD
+   UNVERÄNDERT lassen. Der Workflow nutzt weiterhin den Alias wetter
+   und prüft die exakte SHA-256-Prüfsumme der neuen Quellcode-ZIP.
+5. Actions > Wetter Android V1.4 - gepruefter Release-Build > Run workflow.
+   Richtigen Branch wählen und den Lauf starten.
+6. Bei grünem Build das Artifact Wetter-Android-V1.4-Release herunterladen.
+   Die APK aus dem Artifact entpacken und über die bestehende installieren.
+   SHA1.txt mit deinem bisherigen Zertifikats-SHA1 vergleichen. Bei
+   Abweichung zuerst prüfen, keinesfalls die bisherige App deinstallieren.
+7. App starten, unter Einstellungen > Über die App V1.4 kontrollieren.
+
+WEB-APP (GitHub Pages)
+1. Wetter_Web_Update_V1.4.zip entpacken.
+2. index.html, sw.js, manifest.webmanifest, datenschutz.html und die
+   drei wettertagebuch-icon-*.png ins bisherige Pages-Verzeichnis
+   hochladen und gleichnamige Dateien ersetzen. Diese Anleitung nicht
+   auf die Website hochladen.
+3. Pages-Deployment abwarten. Wetter-App öffnen und im Update-Banner
+   Jetzt aktualisieren wählen. Ggf. alle Fenster schließen und neu öffnen.
+4. Einstellungen > Über die App: V1.4. Messwerte und Sync kontrollieren.
+
+NEU V1.4 – SIGNIERTER ANDROID-RELEASE
+- Die GitHub Action nutzt jetzt :app:assembleRelease statt assembleDebug.
+- Die Release-Gradle-Signierung nutzt den exakt bisherigen PKCS12-Keystore
+  (Alias wetter, die vorhandenen WETTER_KEYSTORE_B64 und
+  WETTER_KEYSTORE_PASSWORD). Kein neuer Schlüssel, keine neuen Secrets.
+- Paketname de.stobi153.wetter.nativeapp bleibt identisch. versionCode 14.
+  Dadurch bleibt das Update über die bisherige APK grundsätzlich möglich,
+  sofern die bisherige Installation mit demselben Zertifikat signiert wurde.
+  Nicht deinstallieren! Bei Installationsfehler alten Zertifikats-SHA-1 prüfen.
+- WebView-Debugging und Manifest-Debuggability deaktiviert. R8/Minifizierung
+  und Ressourcen-Shrinking bleiben bewusst zunächst aus, um die bestehende
+  JavaScript-Bridge und das bewährte Verhalten ohne unnötige Änderungen zu
+  erhalten.
+- Workflow prüft Manifest und Paketversion, Release-APK, eingebettete
+  Oberfläche, Signatur mit SHA-1 und SHA-256 gegen den bestehenden Schlüssel.
+  Im Artifact liegen APK, SHA1.txt (Zertifikat), APK-SHA256.txt (Dateihash)
+  und Build-Info.txt. Eine Drive- oder Play-Protect-Warnung ist dadurch
+  nicht automatisch ausgeschlossen. Bei einer Warnung APK nicht blind
+  installieren, sondern Herkunft, Signatur und Prüfergebnis kontrollieren.
+
+NEU V1.4 – KALENDER IM WIDGET (4×1 UND 4×2)
+1. In der App Einstellungen > Wetter > Homescreen-Widgets 4×1 / 4×2
+   einstellen. Nächsten Kalendertermin anzeigen aktivieren.
+2. Unter Kalenderauswahl standardmäßig alle sichtbaren lokalen Kalender
+   verwenden oder die Automatik ausschalten und Kalender einzeln auswählen,
+   z. B. Privat, Familie, Kindergarten und Sport. Die Einstellungen sind
+   lokal. Einzelwidget-Konfiguration bleibt möglich.
+3. Ganztägige persönliche Termine, Feiertage und Kalenderwochen können
+   separat angezeigt werden. Standard sind Termine mit Uhrzeit; die drei
+   Optionen sind aus. Feiertags-/Kalenderwochenkalender werden anhand der
+   Kalenderbezeichnung bzw. Google-Kalenderkennung erkannt.
+4. „Kalender prüfen / Vorschau“ antippen. Die Vorschau zeigt sofort den
+   ausgewählten Termin. Für jeden lokal verfügbaren Kalender zeigt sie
+   zudem Anzahl der kommenden/laufenden Termine, nächsten gefundenen
+   Termin sowie Sichtbarkeits-/Sync-Status. Diese Liste bleibt auf dem Gerät.
+   Falls beispielsweise der nächste private Termin bei Google vorhanden,
+   aber hier nicht aufgeführt ist: in der Kalender-App den betreffenden
+   Kalender sichtbar machen und dessen Synchronisierung aktivieren. Dann
+   Vorschau erneut prüfen. Android kann ausgeblendete/nicht synchronisierte
+   Kalender auch mit Lese-Berechtigung nicht vollständig bereitstellen.
+   Kein Zugriff auf die Google Calendar Cloud und keine neuen OAuth-Rechte.
+5. „Widget speichern“ antippen. Beide Widget-Größen ermitteln jetzt den
+   chronologisch nächsten tatsächlich verfügbaren Termin selbst, anstatt
+   den ersten Cursor-Datensatz zu übernehmen. Abgesagte/abgelehnte/
+   beendete Termine entfallen. Bereits laufende werden nur als Fallback
+   genutzt, außer heute beginnende Ganztagstermine (wenn aktiviert).
+   Laufende Mehrtagestermine verdecken keine späteren echten Termine.
+   Der Zeitraum bleibt 30 Tage. Fehlt auf einzelnen Android-Varianten ein
+   optionales Statusfeld, macht die Kalender-Vorschau darauf aufmerksam.
+6. Bei Kalenderänderungen wird eine lokale Content-URI-Hintergrundaufgabe
+   neu ausgelöst, soweit Android sie zustellt. Normale Widget-Aktualisierung
+   etwa alle 30 Minuten bleibt als Fallback erhalten. Android kann
+   Hintergrundarbeit verzögern. Kein Netzwerkabruf allein wegen Kalender.
+7. Datum ohne doppelten Punkt bei Monaten wie Dez. und korrekte lokale
+   Zeitdarstellung, auch bei Sommerzeitwechsel und Ganztagsterminen.
+8. Wetter, Google Tasks, Erinnerungen, Glasdesign und Transparenz bleiben
+   wie V1.3. Die bisherigen Widget-IDs und Einstellungen bleiben bestehen.
+
+GOOGLE TASKS
+Bereits eingerichtet: nichts ändern. Für neue Einrichtung siehe V1.3:
+Google Tasks API im bestehenden Wetter-Projekt aktivieren und
+https://www.googleapis.com/auth/tasks.readonly im Datenzugriff ergänzen.
+Google Tasks bleibt freiwillig, separat und nur lesend.
+
+WEB-APP
+Version 1.4.0 zur Angleichung an Android. Release-Signierung und native
+Kalender-Widget-Erweiterungen betreffen ausschließlich die Android-App.
+Bestehende Wetterdaten, Statistik, Sync und Favoriten bleiben unverändert.
+
+TESTS NACH UPDATE
+- APK über V1.3 installieren. SHA1.txt mit bisherigem vergleichen,
+  Version 1.4 im About prüfen. Messdaten/Drive/Tasks/Erinnerungen bleiben.
+- Im Widget-Menü Kalender prüfen. Bei mehreren Kalendern den frühesten
+  zeitgebundenen Termin vergleichen; persönlichen Kalender ggf. manuell
+  auswählen. Im Kalender einen Termin ändern und Widget prüfen.
+- Ganztägige persönliche Termine, Feiertage und Kalenderwochen ein- und
+  ausschalten, Kalender-/Wetter-/Task-Klick und Erinnerungen kontrollieren.
+- Wenn ein privater Termin weiterhin nicht in der lokalen Vorschau erscheint,
+  bitte Screenshot der Kalender-Vorschau mit sichtbaren Kalendernamen und
+  Sync-Status teilen. Keine privaten Termine nötig, diese ggf. schwärzen.
+
+ENTWICKLERPRÜFUNGEN
+- Automatische Modelltests der bestehenden App für Messwerte, PDF,
+  Wetterprognose, Warnungen, Favoriten, Kalender-Datum und Erinnerungen.
+- Java-Auswahllogik geprüft mit unsortierten Kalenderterminen (u. a.
+  23.12. vor 05.01.), abgesagten/abgelehnten/abgelaufenen Terminen,
+  laufenden/ganztägigen/mehrtägigen Terminen, Kalenderfilter, Sommerzeit
+  und Datumsformatierung.
+- Java-Syntax, Android-XML, Widget-Ressourcen, ZIP-Integrität,
+  Signaturkonfiguration und Workflow-Preflight geprüft.
+- Kein echtes Android-SDK/Gradle-Build, keine Geräte-/Kalenderprovider-
+  Ausführung oder Zugriff auf vorhandenen Signaturschlüssel in dieser
+  Umgebung. Die echte Release-APK entsteht und wird geprüft in GitHub
+  Actions. Die tatsächliche Kalenderbereitstellung auf dem Handy und die
+  Auslieferung von Release-APK/Drive-Warnungen bitte dort prüfen.
