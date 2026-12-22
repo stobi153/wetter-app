@@ -1,0 +1,135 @@
+WETTER – TAGEBUCH V1.3
+Update von V1.2 (Android versionCode 13, Oberfläche 1.3.0)
+
+VOR DEM UPDATE
+- Empfohlen: Vorhandene Messwerte auf Handy und PC als JSON sichern.
+- Die bisherige Wetter-App NICHT deinstallieren, keine Website-Daten löschen.
+- Paketkennung, PWA-ID, Startpfad, Scope, OAuth-Zuordnung, lokale Speicherung
+  und privater Drive-Revisionsdatenbestand bleiben gleich.
+
+ANDROID (GitHub)
+1. Wetter_Android_Update_V1.3.zip entpacken.
+2. Wetter_Android_Nativ_V1.3_Quellcode.zip NICHT nochmals entpacken.
+   Im bestehenden Wetter-GitHub-Repository im Hauptverzeichnis hochladen.
+3. Die bestehende .github/workflows/wetter-android-native.yml durch
+   die gleichnamige neue YML aus diesem Paket ersetzen.
+4. Vorhandene Secrets WETTER_KEYSTORE_B64 und WETTER_KEYSTORE_PASSWORD
+   UNVERÄNDERT lassen. Der Workflow nutzt weiterhin den Alias wetter
+   und prüft die exakte SHA-256-Prüfsumme der neuen Quellcode-ZIP.
+5. Actions > Wetter Android V1.3 - gepruefter Build > Run workflow.
+   Richtigen Branch wählen und den Lauf starten.
+6. Bei grünem Build das Artifact Wetter-Android-V1.3 herunterladen.
+   Die APK aus dem Artifact entpacken und über die bestehende installieren.
+   SHA1.txt mit deinem bisherigen Zertifikats-SHA1 vergleichen. Bei
+   Abweichung zuerst prüfen, keinesfalls die bisherige App deinstallieren.
+7. App starten, unter Einstellungen > Über die App V1.3 kontrollieren.
+
+WEB-APP (GitHub Pages)
+1. Wetter_Web_Update_V1.3.zip entpacken.
+2. index.html, sw.js, manifest.webmanifest, datenschutz.html und die
+   drei wettertagebuch-icon-*.png ins bisherige Pages-Verzeichnis
+   hochladen und gleichnamige Dateien ersetzen. Diese Anleitung nicht
+   auf die Website hochladen.
+3. Pages-Deployment abwarten. Wetter-App öffnen und im Update-Banner
+   Jetzt aktualisieren wählen. Ggf. alle Fenster schließen und neu öffnen.
+4. Einstellungen > Über die App: V1.3. Messwerte und Sync kontrollieren.
+
+ANDROID: 4×2-WIDGET
+1. Die bestehende App aktualisieren und einmal öffnen.
+2. Auf Android-Homescreen eine freie Stelle lange antippen > Widgets.
+   Unter Wetter – Tagebuch das zusätzliche 4×2-Widget wählen und platzieren.
+   Das bisherige 4×1-Widget bleibt eigenständig und unverändert vorhanden.
+3. In der App Einstellungen > Wetter > Homescreen-Widgets 4×1 / 4×2
+   einstellen. Diese Einstellungen gelten für alle Widgets; bei einer
+   vom Launcher angebotenen Einzelkonfiguration gelten sie nur für das
+   ausgewählte Widget. Kalender, Tagesextreme, Aufgaben und Messhinweis
+   lassen sich separat ein-/ausschalten. Aufgaben/Extrema nur im 4×2-Widget.
+4. Transparenz 0–100 %, Rahmen, helle/dunkle/automatische Schrift wie bisher.
+5. Links: Wochentag, Datum, nächster lokaler Kalendertermin (bis zu 30 Tage),
+   Titel und Zeit von–bis; ganztägige oder mehrtägige Termine werden markiert.
+   Datum öffnet Kalender, Termin öffnet Kalendertermin soweit unterstützt.
+   Rechts: aktuelles Wetter und prognostizierte Tageshöchst-/Tiefsttemperatur
+   des gewählten Wetterorts. Wetter antippen öffnet direkt die Vorhersage.
+   Temperaturen aus dem Onlinedienst sind keine eigenen Tagebuchwerte.
+6. Aufgabenzeile und Hinweise auf fällige Wetter-Messungen können gleichzeitig
+   unter den oberen Bereichen stehen. Wetter-Erinnerung antippen öffnet die
+   passende Messwerteingabe; nach Speichern verschwindet sie.
+7. Launcher, Größe und Schriftvergrößerung beeinflussen die Platzverhältnisse.
+   Bei abgeschnittenen Titeln Widget vergrößern. Lange Titel werden gekürzt.
+   Ohne Kalenderfreigabe keine Kalenderdaten; nur optionaler Lesezugriff.
+
+GOOGLE TASKS – EINMALIGER ENTWICKLER-SCHRITT
+Die Google-Drive-Anmeldung und bestehende OAuth-Client-ID bleiben unverändert.
+Es wird keine zusätzliche Client-ID, kein Client-Secret und kein eigener
+Server benötigt. Die Google Tasks API muss aber im selben Cloud-Projekt,
+in dem die Android-OAuth-Identität von Wetter – Tagebuch eingerichtet ist,
+aktiviert werden.
+1. Google Cloud Console öffnen: https://console.cloud.google.com/
+2. Oben das Wetter-App-Projekt auswählen (nicht Fahrzeug-App).
+3. APIs und Dienste > Bibliothek > Google Tasks API > Aktivieren.
+   Direktlink zur Bibliothek: https://console.cloud.google.com/apis/library/tasks.googleapis.com
+4. Google Auth Platform > Datenzugriff > Bereich hinzufügen:
+   https://www.googleapis.com/auth/tasks.readonly
+   Bestehende Drive-Bereiche nicht entfernen.
+5. Falls das Projekt im Testmodus ist: prüfen, dass das gewünschte
+   Google-Konto in Audience/Zielgruppe als Testnutzer hinterlegt ist.
+   Bei späterer Veröffentlichung können zusätzliche OAuth-Prüfungen durch
+   Google erforderlich sein. Keine Änderung der APK-Signatur oder SHA nötig.
+
+GOOGLE TASKS – AUF DEM HANDY
+1. Wetter – Tagebuch > Einstellungen > Wetter > Homescreen-Widgets einstellen.
+2. Google Tasks anzeigen (4×2) ankreuzen und Widget speichern.
+3. Widget-Einstellungen erneut öffnen > Google Tasks verbinden / verwalten.
+   Google-Konto auswählen, separaten Lesezugriff bestätigen. Es kann ein
+   anderes Konto als für Drive ausgewählt werden.
+4. Aufgaben werden automatisch geladen; ggf. „Aufgaben aktualisieren“
+   antippen. Der Widget-Aufgabenbereich zeigt die nächste offene Aufgabe
+   mit Fälligkeitsdatum und Anzahl aller offenen Aufgaben (früheste
+   Fälligkeit zuerst; ohne Datum danach). Bei vielen Listen/Einträgen
+   werden Teilstände ausdrücklich markiert. Erledigte Aufgaben werden
+   nicht berücksichtigt. Antippen öffnet die Google-Tasks-App, falls
+   installiert, sonst die Weboberfläche im Browser.
+5. Google Tasks stellt über die öffentliche API nur das Datum, nicht die
+   genaue Aufgaben-Uhrzeit bereit. Kalendertermine besitzen weiterhin
+   Beginn und Ende. Wetterdaten und Aufgaben werden unabhängig voneinander
+   im Hintergrund etwa alle 30 Minuten aktualisiert; Android kann
+   Hintergrundarbeit verschieben. Internet ist für Google Tasks nötig.
+6. „Google Tasks trennen“ löscht die lokale Aufgabenansicht und
+   Kontozuordnung sofort. Google-Aufgaben bleiben unverändert. Die
+   Google-Zugriffsfreigabe lässt sich zusätzlich in den Kontoeinstellungen
+   verwalten. Keine Tokens dauerhaft gespeichert. Bei fehlender Freigabe,
+   deaktivierter API oder Netzfehler wird ein Status bzw. alter Stand
+   angezeigt, nicht fälschlich „Keine offenen Aufgaben“.
+
+WEB-APP
+Versionsnummer 1.3.0 zur Angleichung an Android. Die neuen Homescreen-Widgets
+und Google Tasks sind nur für Android vorgesehen; kein neuer Web-Push-Dienst
+und keine zusätzliche Berechtigung am PC. V1.2 Wettervorhersage, amtliche
+DWD-Warnungen, Favoriten, Sync/Statistik und PDF bleiben unverändert.
+
+PRÜFUNG NACH INSTALLATION
+- Beide Widgets nebeneinander hinzufügen; 4×1 bleibt funktionsfähig.
+- 4×2: Kalenderzeit von–bis, Mehrtages-/Ganztagstermin, Wetterextrema,
+  Transparenz und Einzeloptionen prüfen. Ort wechseln, offline öffnen,
+  nächste Tagesgrenze beachten. Alte Tagesextreme dürfen nicht als
+  heutige erscheinen.
+- Einen eigenen Testtask bei Google Tasks erstellen, Lesezugriff erlauben,
+  Aufgaben aktualisieren. Aufgabe umbenennen/erledigen, erneut aktualisieren.
+  Prüfen, ob Titel, Fälligkeit und Anzahl stimmen. Danach Verbindung trennen,
+  der Aufgabenbestand bei Google muss unverändert sein.
+- Bei fälliger Messung bleiben auch Kalendertermin und Tasks sichtbar,
+  Messung speichern, Widget-Hinweis muss verschwinden.
+- Vorhandene Messungen, Erinnerungen, Drive-Sync, DWD und Statistik prüfen.
+
+ENTWICKLERPRÜFUNGEN
+- Bestehende JavaScript-Modelltests inkl. Wettervorhersage, Favoriten,
+  DWD-Parser/Status, Messdaten, PDF, Revisionssync und Erinnerungen bestanden.
+- Separate Java-Tests für Google-Tasks-Auswahl und Fälligkeitsdatum,
+  Wetterorts-Zeitzone, Tagesdatum und gültige Tagesextrema bestanden.
+- Java-Syntax, Android-XML, Widget-Layout-IDs, RemoteViews-Klassen,
+  ZIP, Quellcode-SHA-256 und Workflow geprüft.
+- Kein echtes Android-SDK/Gradle-Build, keine autorisierte Google-Tasks-
+  Liveverbindung und keine Launcher-/Geräteprüfung in der Umgebung möglich.
+  GitHub Actions erzeugt und signiert wie bisher die tatsächliche APK.
+  Insbesondere Google-Kontofreigabe, Tasks-Abruf und Widget-Darstellung
+  bitte auf deinem Handy testen.
