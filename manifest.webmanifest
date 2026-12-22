@@ -1,7 +1,7 @@
 {
   "id": "/wetter-app/temperaturtagebuch",
-  "name": "Wetter – Temperaturtagebuch",
-  "short_name": "Wettertagebuch",
+  "name": "Wetter – Tagebuch",
+  "short_name": "Wetter – Tagebuch",
   "lang": "de",
   "start_url": "/wetter-app/index.html?app=wettertagebuch",
   "scope": "/wetter-app/",

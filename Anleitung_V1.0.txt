@@ -1,0 +1,97 @@
+WETTER – TAGEBUCH V1.0
+Update von V0.6.1 (Android versionCode 10, UI 1.0.0)
+
+VOR DEM UPDATE
+1. Auf dem Handy und PC jeweils eine JSON-Sicherung exportieren.
+2. Bestehende Wetter-App nicht deinstallieren. Android-Paketkennung und
+   Signaturschlüssel müssen identisch bleiben.
+3. Beide Geräte auf V1.0 aktualisieren, bevor Zeitraummessungen erfasst
+   werden. Alte Versionen können diese Einträge nicht lesen.
+
+ANDROID (GitHub)
+1. Wetter_Android_Update_V1.0.zip entpacken.
+2. Wetter_Android_Nativ_V1.0_Quellcode.zip NICHT nochmals entpacken.
+   Im GitHub-Wetter-Repository ins Hauptverzeichnis hochladen.
+3. Die bisherige .github/workflows/wetter-android-native.yml durch
+   die gleichnamige neue YML aus diesem Paket ersetzen.
+   Es wird genau die neue ZIP samt SHA-256 verifiziert.
+4. Vorhandene Secrets WETTER_KEYSTORE_B64 und WETTER_KEYSTORE_PASSWORD
+   UNVERÄNDERT lassen. Der Workflow nutzt weiterhin den Alias wetter.
+5. Actions > Wetter Android V1.0 - gepruefter Build > Run workflow.
+   Richtigen Branch wählen und Run workflow bestätigen.
+6. Nach grünem Build das Artifact Wetter-Android-V1.0 herunterladen.
+   Die APK aus dem Artifact entpacken und über die bestehende installieren.
+   SHA1.txt ist die Zertifikatsprüfung für Google; mit bisherigem SHA-1
+   vergleichen. Falls es abweicht: NICHT deinstallieren, zuerst prüfen.
+7. App öffnen, eigene Messungen kontrollieren, Einstellungen > Über die App
+   V1.0 verifizieren, Drive-Abgleich kontrollieren.
+
+WEB-APP (GitHub Pages)
+1. Wetter_Web_Update_V1.0.zip entpacken.
+2. Die Dateien index.html, sw.js, manifest.webmanifest, datenschutz.html und
+   die drei wettertagebuch-icon-*.png ins GitHub-Pages-Verzeichnis deiner
+   Wetter-App hochladen und gleichnamige Dateien ersetzen. Die
+   Anleitung gehört nicht auf die Website.
+3. Pages-Deployment abwarten, dann Wetter-App am PC öffnen.
+   Update-Banner > Jetzt aktualisieren. Bei Bedarf alle App-Fenster schließen
+   und erneut öffnen. Die Version steht in Einstellungen > Über die App.
+4. PWA-ID, Startpfad, Scope, OAuth-Web-Client-ID und lokale Speicherkennung
+   bleiben gleich. Keine App deinstallieren, keine Website-Daten löschen.
+   Chromium kann den neuen Installationsnamen zeitverzögert übernehmen.
+
+WETTER UND WIDGET
+- Einstellungen > Aktuelles Wetter: Ort suchen, passenden Treffer wählen.
+  Android teilt Wettercache mit Widget; PC hat seinen eigenen Ortscache.
+  Wetterquelle: Open-Meteo, private nichtkommerzielle Nutzung.
+- Android: Startbildschirm lang drücken > Widgets > Wetter – Tagebuch.
+  4 x 1 auswählen/ablegen. Erstmaligen Ort in der App konfigurieren.
+  Einstellungen > Aktuelles Wetter > Homescreen-Widget einstellen:
+  Hintergrunddeckkraft 0–100 %, optional Rahmen und Schriftfarbe.
+  Nächsten Kalendertermin optional aktivieren: nur Kalenderzugriff erlauben.
+  Kalendereinträge werden lokal gelesen, nicht synchronisiert.
+  Datum öffnet Kalender, Wetter öffnet Tagebuch. Android kann ca. 30-minütige
+  Hintergrundaktualisierung verzögern. Alter Wetterstand zeigt Zeit an.
+- Einstellungen > Erinnerungen > Android-Erinnerungen einstellen:
+  Tagesmessung, Nachtmessung, allgemeine tägliche Erinnerung einzeln
+  einschalten und Uhrzeiten wählen. Systembenachrichtigungen ggf. erlauben.
+  Exakte Uhrzeit nur soweit Android es erlaubt. Meldungen unabhängig von
+  bereits eingetragenen Werten (wie bisher). Web-App bleibt ohne Pushserver.
+
+ZEITRAUMMESSUNG
+- Übersicht oder Messungen > + Zeitraum. Von/Bis (einschließlich), Max/Min.
+  Keine künstlichen Einzelwerte, keine Einrechnung in Mittelwerte,
+  Frost-/Hitzetage. Zeitraum-Extremwerte zählen nur für vollständig
+  enthaltene Auswertungszeiträume. Messlücken bleiben sichtbar.
+  JSON und CSV enthalten Zeitraummessungen; PDF weist sie getrennt aus.
+
+SYNCHRONISATION
+- Google Drive: bisherige private Revisionsdatenbank unverändert.
+  Nur lokal: Drive (oder WebDAV) pausieren. JSON-Sicherungen behalten.
+- WebDAV/NAS/Nextcloud neu: separaten vorhandenen HTTPS-Wetter-Ordner
+  anlegen, Drive zuerst pausieren, URL/Benutzer/App-Passwort eintragen.
+  Browser benötigt CORS für PROPFIND/GET/PUT; Android native HTTPS.
+  Passwort nur im Arbeitsspeicher, nach Neustart erneut verbinden.
+  Noch nicht an einem echten Server getestet. Keine gleichzeitigen Anbieter.
+  OneDrive/Dropbox fehlen noch (eigene Client-Registrierungen, OAuth-Tests).
+- Vor öffentlicher Store-Freigabe sind u.a. Datenschutzhinweise, Open-Meteo-
+  Nutzungsbedingungen/ggf. kommerzielle API, OAuth-Freigaben und Tests nötig.
+
+EMPFOHLENER TEST
+1. Upgrade ohne Deinstallation, alte Daten behalten, beide Geräte syncen.
+2. Einen Testwert hinzufügen, gegenseitige Synchronisation überprüfen.
+3. Bestätigungsdialoge, Speichern bei Tastatur, Portrait/Landscape/Tablet.
+4. Ort wählen, Netz aus, letzter Wetterstand sichtbar; Netz wieder an.
+5. Widget anlegen, Deckkraft verändern, Kalenderfreigabe optional,
+   Datum/Temperatur antippen. App schließen, Widget nach ca. 30–60 min prüfen.
+6. Alle drei Erinnerungsarten mit unterschiedlichen Testzeiten ausprobieren;
+   App schließen, Meldung antippen und passenden Eingabefokus prüfen.
+7. Nach Neustart Gerät: Kalender/Widget, native Erinnerung und Drive.
+8. Erst danach eine Zeitraummessung eingeben und auf beiden Geräten prüfen.
+   Keine alte Version danach weiter benutzen.
+
+PRÜFSTAND
+JS-Datenmodelltests, Syntax, Revisions-Fingerprint, PDF-Erzeugung, XML,
+Manifest und ZIP-Integrität geprüft. Kein realer Android-Build oder
+Gerätetest in dieser Umgebung möglich; der signierte Build erfolgt über
+GitHub Actions. Kein Live-Open-Meteo-/Drive-/WebDAV-Test. Keine öffentliche
+Produktionsfreigabe; private V1.0 zur Installation und Abnahme.
