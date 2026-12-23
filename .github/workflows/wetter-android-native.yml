@@ -1,31 +1,31 @@
-name: Wetter Android V1.4 - gepruefter Release-Build
-run-name: Wetter V1.4 | ${{ github.ref_name }} | Build ${{ github.run_number }}
+name: Wetter Android V1.5 - Google Play AAB
+run-name: Wetter V1.5 | ${{ github.ref_name }} | Build ${{ github.run_number }}
 on:
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  apk:
+  bundle:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v6
-      - name: Quellcode V1.4 pruefen und entpacken
+      - name: Quellcode V1.5 pruefen und entpacken
         shell: bash
         run: |
           set -euo pipefail
           echo "Branch: $GITHUB_REF_NAME | Commit: $GITHUB_SHA"
-          source_zip="Wetter_Android_Nativ_V1.4_Quellcode.zip"
+          source_zip="Wetter_Android_Nativ_V1.5_Quellcode.zip"
           if [[ ! -f "$source_zip" ]]; then
             echo "::error::Bitte $source_zip unveraendert ins Hauptverzeichnis des Repositorys hochladen."
             exit 1
           fi
-          echo '93df19f44504c56a1343bfc2041a093e837d6b3c1b49534d7ea3114d163f9059  Wetter_Android_Nativ_V1.4_Quellcode.zip' | sha256sum --check
+          echo 'dc188c6a2717e49d790afd48d9bd6e68bddc73b66d9b57ccff8ee0a8e92f666a  Wetter_Android_Nativ_V1.5_Quellcode.zip' | sha256sum --check
           unzip -tq "$source_zip"
           unzip -q "$source_zip" -d android-build
-          grep -Fq "versionName '1.4.0'" android-build/app/build.gradle
-          grep -Eq '^[[:space:]]*versionCode 14[[:space:]]*$' android-build/app/build.gradle
-          grep -Fq "const APP_VERSION='1.4.0', APP_LABEL='V1.4';" android-build/app/src/main/assets/index.html
+          grep -Fq "versionName '1.5.0'" android-build/app/build.gradle
+          grep -Eq '^[[:space:]]*versionCode 15[[:space:]]*$' android-build/app/build.gradle
+          grep -Fq "const APP_VERSION='1.5.0', APP_LABEL='V1.5';" android-build/app/src/main/assets/index.html
           grep -Fq "wetter-dialog-in" android-build/app/src/main/assets/index.html
           grep -Fq "pageMotion=main.animate" android-build/app/src/main/assets/index.html
           grep -Fq 'data-wetter-input="pointer"' android-build/app/src/main/assets/index.html
@@ -57,7 +57,14 @@ jobs:
           grep -Fq 'WidgetCalendarChoice.nearer' android-build/app/src/main/java/de/stobi153/wetter/WidgetCalendarData.java
           grep -Fq 'addContentUriTrigger' android-build/app/src/main/java/de/stobi153/wetter/CalendarChangeWorker.java
           grep -Fq 'Kalender prüfen / Vorschau' android-build/app/src/main/java/de/stobi153/wetter/WidgetConfigActivity.java
-          echo 'Quellcode bestaetigt: V1.4 (versionCode 14)'
+          grep -Fq 'compileSdk 36' android-build/app/build.gradle
+          grep -Fq 'targetSdk 36' android-build/app/build.gradle
+          grep -Fq "8.10.1" android-build/build.gradle
+          grep -Fq 'calendar.calendarlist.readonly' android-build/app/src/main/java/de/stobi153/wetter/CloudCalendarCache.java
+          grep -Fq 'calendar.events.readonly' android-build/app/src/main/java/de/stobi153/wetter/CloudCalendarCache.java
+          grep -Fq 'CloudCalendarWorker' android-build/app/src/main/java/de/stobi153/wetter/WeatherWorker.java
+          grep -Fq 'SystemInsets.apply' android-build/app/src/main/java/de/stobi153/wetter/MainActivity.java
+          echo 'Quellcode bestaetigt: V1.5 (versionCode 15)'
       - name: Dauerhafte Signatur vorbereiten
         shell: bash
         env:
@@ -104,7 +111,7 @@ jobs:
           echo 'Signaturschluessel und Passwort erfolgreich geprueft.'
       - uses: gradle/actions/setup-gradle@v6
         with:
-          gradle-version: '8.9'
+          gradle-version: '8.11.1'
       - name: Android SDK vorbereiten
         uses: android-actions/setup-android@v4
         with:
@@ -113,68 +120,104 @@ jobs:
         shell: bash
         run: |
           command -v sdkmanager
-          sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
-          test -f "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/platforms/android-35/android.jar"
-          test -x "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools/35.0.0/apksigner"
-      - name: Build-Version festlegen
-        run: echo "APK_NAME=Wetter-Android-V1.4-Release" >> "$GITHUB_ENV"
-      - name: Signierte Release-APK kompilieren
+          sdkmanager 'platforms;android-36' 'build-tools;35.0.0'
+          test -f "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/platforms/android-36/android.jar"
+          command -v jarsigner
+      - name: Signiertes Android App Bundle kompilieren
         working-directory: android-build
         env:
           WETTER_KEYSTORE_PASSWORD: ${{ secrets.WETTER_KEYSTORE_PASSWORD }}
-        run: gradle --no-daemon --no-build-cache :app:assembleRelease
-      - name: Release-Status, APK und Signatur prüfen
+        run: gradle --no-daemon --no-build-cache :app:bundleRelease
+      - name: AAB-Signatur und Inhalt pruefen
         shell: bash
         env:
           WETTER_KEYSTORE_PASSWORD: ${{ secrets.WETTER_KEYSTORE_PASSWORD }}
         run: |
           set -euo pipefail
+          export LC_ALL=C
           mkdir -p ergebnis
-          cp android-build/app/build/outputs/apk/release/app-release.apk "ergebnis/$APK_NAME.apk"
-          apk="ergebnis/$APK_NAME.apk"
-          "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools/35.0.0/aapt" dump badging "$apk" > apk-badging.txt
-          grep -F "package: name='de.stobi153.wetter.nativeapp' versionCode='14' versionName='1.4.0'" apk-badging.txt
-          if grep -Eq '^application-debuggable([[:space:]]|$)' apk-badging.txt; then
-            echo '::error::APK ist als debuggable markiert.'
-            exit 1
-          fi
-          "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools/35.0.0/aapt" dump xmltree "$apk" AndroidManifest.xml > apk-manifest.txt
-          python3 - <<'PY'
-          import re
-          from pathlib import Path
-          for line in Path('apk-manifest.txt').read_text().splitlines():
-              if 'A: android:debuggable(' in line:
-                  assert re.search(r'=(?:\(type 0x12\))?0x0+$|="false"$',line.strip()), 'Manifest nicht als Release verifiziert'
-          print('Debugging: deaktiviert')
-          PY
-          unzip -p "$apk" assets/index.html | cmp - android-build/app/src/main/assets/index.html
-          printf 'Version: V1.4\nBuild: RELEASE (nicht debuggable)\nAndroid versionCode: 14\nCommit: %s\n' "$GITHUB_SHA" > ergebnis/Build-Info.txt
-          echo 'APK-Version und eingebettete Oberflaeche erfolgreich verifiziert.'
-          "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools/35.0.0/apksigner" verify --verbose --print-certs "ergebnis/$APK_NAME.apk" | tee zertifikat.txt
-          expected=$(keytool -exportcert -alias wetter -keystore "$WETTER_KEYSTORE_FILE" -storetype PKCS12 -storepass:env WETTER_KEYSTORE_PASSWORD | sha1sum | cut -d ' ' -f1)
-          expected256=$(keytool -exportcert -alias wetter -keystore "$WETTER_KEYSTORE_FILE" -storetype PKCS12 -storepass:env WETTER_KEYSTORE_PASSWORD | sha256sum | cut -d ' ' -f1)
-          EXPECTED_SHA1="$expected" EXPECTED_SHA256="$expected256" python3 - <<'PY'
+          cp android-build/app/build/outputs/bundle/release/app-release.aab ergebnis/Wetter-Tagebuch-V1.5.aab
+          bundle=ergebnis/Wetter-Tagebuch-V1.5.aab
+          unzip -tq "$bundle"
+          unzip -p "$bundle" base/assets/index.html | cmp - android-build/app/src/main/assets/index.html
+          # AABs have JAR signatures (not APK signatures).
+          jarsigner -J-Duser.language=en -J-Duser.country=US -verify -verbose -certs "$bundle" > aab-signature.txt
+          grep -F 'jar verified.' aab-signature.txt
+          keytool -J-Duser.language=en -J-Duser.country=US -printcert -jarfile "$bundle" > aab-cert.txt
+          expected=$(keytool -exportcert -alias wetter -keystore "$WETTER_KEYSTORE_FILE" -storetype PKCS12 -storepass:env WETTER_KEYSTORE_PASSWORD | sha256sum | cut -d ' ' -f1)
+          expected1=$(keytool -exportcert -alias wetter -keystore "$WETTER_KEYSTORE_FILE" -storetype PKCS12 -storepass:env WETTER_KEYSTORE_PASSWORD | sha1sum | cut -d ' ' -f1)
+          EXPECTED_SHA256="$expected" EXPECTED_SHA1="$expected1" python3 - <<'PYCODE'
           import os,re
           from pathlib import Path
-          m=re.search(r'certificate SHA-1 digest:\s*([0-9a-fA-F:]+)',Path('zertifikat.txt').read_text())
-          assert m, 'SHA-1 fehlt'
-          h=m.group(1).replace(':','').upper()
-          assert len(h)==40 and h==os.environ['EXPECTED_SHA1'].upper(), 'APK ist nicht mit dem vorgesehenen Schlüssel signiert.'
-          m256=re.search(r'certificate SHA-256 digest:\s*([0-9a-fA-F:]+)',Path('zertifikat.txt').read_text())
-          assert m256 and m256.group(1).replace(':','').upper()==os.environ['EXPECTED_SHA256'].upper(), 'SHA-256 Zertifikat stimmt nicht'
-          Path('ergebnis/SHA1.txt').write_text(':'.join(h[i:i+2] for i in range(0,40,2))+'\n')
-          PY
-          (cd ergebnis && sha256sum "$APK_NAME.apk" > APK-SHA256.txt)
-          echo '### Wetter V1.4 – Signierter Release-Build verifiziert'  >> "$GITHUB_STEP_SUMMARY"
-          echo 'Android versionCode: 14' >> "$GITHUB_STEP_SUMMARY"
-          echo 'Paketname: `de.stobi153.wetter.nativeapp`' >> "$GITHUB_STEP_SUMMARY"
-          echo "SHA-1: \`$(cat ergebnis/SHA1.txt)\`" >> "$GITHUB_STEP_SUMMARY"
+          t=Path('aab-cert.txt').read_text()
+          for alg,expected in [('SHA256','EXPECTED_SHA256'),('SHA1','EXPECTED_SHA1')]:
+              m=re.search(r'^\s*'+alg+r':\s*([0-9A-Fa-f:]+)',t,re.M)
+              assert m and m.group(1).replace(':','').lower()==os.environ[expected].lower(), alg+' des Upload-Zertifikats stimmt nicht'
+              print(alg+': '+m.group(1))
+          PYCODE
+          cat > "$RUNNER_TEMP/VerifyBundle.java" <<'JAVA'
+          import java.io.*;
+          import java.util.jar.*;
+          import java.security.*;
+          import java.util.HexFormat;
+          class VerifyBundle {
+            public static void main(String[] args) throws Exception {
+              int count=0;
+              try(JarFile file=new JarFile(args[0],true)){
+                var entries=file.entries();
+                while(entries.hasMoreElements()){
+                  var e=entries.nextElement();
+                  if(e.isDirectory()||e.getName().startsWith("META-INF/"))continue;
+                  try(var in=file.getInputStream(e)){in.transferTo(OutputStream.nullOutputStream());}
+                  var signers=e.getCodeSigners();
+                  if(signers==null||signers.length!=1)throw new SecurityException("Unsigned or unexpected signer: "+e.getName());
+                  var cert=signers[0].getSignerCertPath().getCertificates().get(0);
+                  String fp=HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(cert.getEncoded()));
+                  if(!fp.equalsIgnoreCase(args[1]))throw new SecurityException("Unexpected certificate: "+e.getName());
+                  count++;
+                }
+              }
+              if(count==0)throw new SecurityException("Bundle empty");
+              System.out.println("Verified signed payload files: "+count);
+            }
+          }
+          JAVA
+          java "$RUNNER_TEMP/VerifyBundle.java" "$bundle" "$expected"
+          {
+            echo '### Wetter – Tagebuch V1.5: signiertes Release-AAB'
+            echo "Uploadzertifikat SHA-1: $expected1"
+            echo "Uploadzertifikat SHA-256: $expected"
+            sha256sum "$bundle"
+          } >> "$GITHUB_STEP_SUMMARY"
+          rm -f "$WETTER_KEYSTORE_FILE"
+      - name: Bundletool und Manifest pruefen
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 --silent --show-error \
+            https://github.com/google/bundletool/releases/download/1.18.2/bundletool-all-1.18.2.jar \
+            --output "$RUNNER_TEMP/bundletool.jar"
+          bundle=ergebnis/Wetter-Tagebuch-V1.5.aab
+          java -jar "$RUNNER_TEMP/bundletool.jar" validate --bundle="$bundle"
+          java -jar "$RUNNER_TEMP/bundletool.jar" dump manifest --bundle="$bundle" --module=base > aab-manifest.xml
+          python3 - <<'PYCODE'
+          import xml.etree.ElementTree as ET
+          root=ET.parse('aab-manifest.xml').getroot()
+          a='{http://schemas.android.com/apk/res/android}'
+          assert root.get('package')=='de.stobi153.wetter.nativeapp'
+          assert root.get(a+'versionCode')=='15' and root.get(a+'versionName')=='1.5.0'
+          assert root.find('uses-sdk').get(a+'targetSdkVersion')=='36'
+          assert root.find('uses-sdk').get(a+'minSdkVersion')=='26'
+          assert root.find('application').get(a+'debuggable','false')=='false'
+          print('Paket, Version, SDK und Release-Status bestaetigt')
+          PYCODE
+          echo 'Bundletool: gueltiges AAB, App-ID unveraendert, Version 15 / 1.5.0, targetSdk 36, nicht debuggable.' >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v6
         with:
-          name: ${{ env.APK_NAME }}
-          path: ergebnis/
+          name: Wetter-Tagebuch-V1.5-AAB
+          path: ergebnis/Wetter-Tagebuch-V1.5.aab
           if-no-files-found: error
-      - name: Temporären Signaturschlüssel entfernen
+      - name: Temporaeren Signaturschluessel entfernen
         if: always()
         shell: bash
         run: rm -f "$RUNNER_TEMP/wetter-signierung.p12"
