@@ -1,5 +1,5 @@
 // Wetter PWA - App code cache only. Never touches local data or Drive.
-const VERSION='1.4.0', CACHE='wetter-v'+VERSION, NOTES=["V1.4: Versionsabgleich mit Android.","Android: signierter Release-Build und verbesserte Kalender-Auswahl im Widget."];
+const VERSION='1.5.0', CACHE='wetter-v'+VERSION, NOTES=["V1.5: Google Kalender und Google Tasks optional in der WebApp.", "Android: native Google-Kalender-Anbindung und Play Store Release."];
 const ASSETS=['./index.html','./manifest.webmanifest','./wettertagebuch-icon-192.png','./wettertagebuch-icon-512.png','./wettertagebuch-icon-maskable.png','./datenschutz.html'];
 const scoped=path=>new URL(path,self.registration.scope).href;
 self.addEventListener('install',event=>event.waitUntil((async()=>{const cache=await caches.open(CACHE);try{const responses=await Promise.all(ASSETS.map(async path=>{const url=scoped(path),response=await fetch(url,{cache:'reload'});if(!response.ok)throw Error('App file not available: '+path);if(path==='./index.html'){const html=await response.clone().text();if(!html.includes("const APP_VERSION='"+VERSION+"'"))throw Error('App release mismatch; retry after deployment.')}return [url,response]}));await Promise.all(responses.map(([u,r])=>cache.put(u,r)));}catch(e){await caches.delete(CACHE);throw e}})()));

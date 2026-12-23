@@ -1,0 +1,197 @@
+WETTER – TAGEBUCH V1.5
+Erste Play-Store-Version · Android versionCode 15 · Version 1.5.0
+Stand: 22.12.2026
+
+WICHTIG
+Diese Version erzeugt ausschließlich ein signiertes Android App Bundle
+(AAB). Google Play baut daraus die gerätespezifischen APKs.
+Eine AAB-Datei lässt sich nicht direkt auf dem Smartphone installieren.
+Der Paketname de.stobi153.wetter.nativeapp und die lokalen Datenschlüssel
+sowie die private Drive-Datenbank bleiben unverändert.
+
+A. SICHERUNG UND SIGNATUR – VOR DEM ERSTEN UPLOAD
+1. Auf dem Handy im Wetter-Tagebuch in Einstellungen > Daten & Sicherung
+   eine JSON-Sicherung exportieren. Drive-Abgleich kontrollieren.
+2. Bestehende Wetter-App NICHT deinstallieren und keine App-Daten löschen.
+3. Den ORIGINALEN PKCS12-Schlüsselspeicher (.p12, Alias wetter) und sein
+   Passwort sicher aufbewahren. Nicht an ChatGPT, in GitHub-Dateien oder
+   an andere Personen weitergeben. Bei GitHub nur vorhandene Secrets nutzen.
+4. Die bisherige SHA1.txt aus einem V1.4-Build bereithalten. Sie enthält
+   den Fingerabdruck des bisherigen App-Signaturzertifikats.
+
+B. GITHUB ACTIONS – V1.5
+1. Wetter_Android_Update_V1.5.zip entpacken.
+2. Wetter_Android_Nativ_V1.5_Quellcode.zip unverändert in das Hauptverzeichnis
+   des bisherigen GitHub-Repositories hochladen. NICHT nochmals entpacken.
+3. Wetter-android-native.yml aus dem Paket (Datei heißt klein geschrieben)
+   in .github/workflows/wetter-android-native.yml ersetzen.
+4. Die bisherigen beiden GitHub-Secrets unverändert lassen:
+   WETTER_KEYSTORE_B64 und WETTER_KEYSTORE_PASSWORD.
+   Der Workflow nutzt weiterhin Alias wetter, PKCS12 und das Passwort
+   für Keystore und Schlüssel. Er prüft die Quelle per SHA-256.
+5. Actions > Wetter Android V1.5 – Google Play AAB > Run workflow.
+   Richtigen Branch wählen > Run workflow.
+6. Bei grünem Lauf findest du unten das Artifact Wetter-Tagebuch-V1.5-AAB.
+   ZIP herunterladen und entpacken. Es enthält NUR Wetter-Tagebuch-V1.5.aab.
+   Die Build-Zusammenfassung zeigt SHA-1 und SHA-256 des Upload-Zertifikats
+   und SHA-256 der AAB. Für diese erste Version sollte das Upload-Zertifikat
+   noch mit deinem bisherigen App-Zertifikat übereinstimmen.
+7. Keine APK mehr via Drive verteilen. AAB nicht am Smartphone öffnen.
+
+C. DEVELOPER-KONTO (einmalig)
+1. https://play.google.com/console/ am PC öffnen, mit deinem Google-Konto
+   anmelden und ein persönliches Entwicklerkonto einrichten.
+2. Registrierung (einmalig 25 USD), Vereinbarungen und verlangte
+   Identitäts-/Kontaktverifizierungen abschließen.
+3. Bei Aufforderung ein echtes Android-Gerät über die Play Console
+   Mobil-App bestätigen (nicht gerootet, mindestens Android 10).
+4. Im Dashboard die Hinweise zur Kontoeinrichtung vollständig abarbeiten.
+   Ein Entwicklerkonto kann auch später für andere Apps verwendet werden.
+
+D. APP ANLEGEN, INTERNE TESTVERSION
+1. In Play Console > Alle Apps > App erstellen wählen.
+   Name: Wetter – Tagebuch
+   Standardsprache: Deutsch (Deutschland)
+   App, nicht Spiel; kostenlos (falls gewünscht).
+   Die nötigen Erklärungen wahrheitsgemäß bestätigen.
+2. Test und Veröffentlichung > Tests > Interner Test öffnen.
+   Nicht "Interne App-Freigabe" (Internal app sharing) wählen, denn dieser
+   andere Dienst verwendet ein eigenes Testzertifikat und könnte das
+   vorhandene Update oder unsere Google-OAuth-Anbindung stören.
+3. Tester-Liste erstellen (deine eigenen Google-Konten sowie nach Wunsch
+   weitere Personen) und speichern.
+4. Neue Version / Release erstellen. Bei Play App Signing ist die
+   Schlüsselwahl entscheidend – siehe Abschnitt E VOR Bestätigung.
+
+E. PLAY APP SIGNING – BESTEHENDEN SCHLÜSSEL IMPORTIEREN
+   Dieser Schritt muss sorgfältig erfolgen, damit das aktuelle Wetter-
+   Tagebuch ohne Deinstallation aktualisiert werden kann.
+
+   NICHT einfach den automatisch von Google vorgeschlagenen neuen
+   App-Signaturschlüssel auswählen!
+   In der Signatur-Einrichtung "App-Signaturschlüssel ändern" bzw.
+   "eigenen App-Signaturschlüssel verwenden" / Export- und Upload-Option
+   für einen vorhandenen Java-Keystore wählen (Bezeichnungen können sich ändern).
+   Google führt dort durch den verschlüsselten Export per PEPK-Werkzeug.
+   PEPK, Verschlüsselungsschlüssel und den exakten Befehl IM EIGENEN
+   Play-Console-Dialog herunterladen. Auf dem privaten PC mit Java
+   ausführen; im Befehl den Pfad zur ORIGINALEN .p12 und den Alias wetter
+   einsetzen. Bei Aufforderung das Passwort lokal eingeben. Nur den von
+   PEPK erzeugten verschlüsselten Export in die Play Console hochladen.
+   Nicht den Keystore öffentlich hochladen. Falls der Dialog den Export
+   nicht anbietet oder eine andere Schlüsselwahl zeigt: STOPP, nicht
+   bestätigen; zuerst den konkreten Dialog gemeinsam klären.
+
+   App-Signaturschlüssel = Zertifikat der installierten App.
+   Upload-Schlüssel = Zertifikat, mit dem GitHub die AAB signiert.
+   Im ersten Schritt verwenden wir wie bisher denselben Schlüssel.
+   Falls Play einen getrennten Upload-Schlüssel verlangt, noch NICHT
+   das vorhandene App-Zertifikat wechseln. Dann erzeugen wir gezielt einen
+   neuen Upload-Schlüssel und passen NUR die GitHub-Signaturdaten an.
+   Den Originalschlüssel weiterhin sicher behalten.
+
+   Nach Einrichtung unter App-Integrität / App-Signierung die SHA-1 und
+   SHA-256 des APP-SIGNATURZERTIFIKATS (nicht nur Upload-Zertifikat) prüfen.
+   SHA-1 muss mit der früheren V1.4-SHA1.txt übereinstimmen.
+   Bei Abweichung vor dem Installieren stoppen, Google-Anbindung prüfen.
+   Falls der bisherige Originalschlüssel nicht mehr verfügbar ist, kann
+   die direkte Übernahme der bestehenden Installation nicht garantiert
+   werden. Erst Messdaten sichern, getrennte Migration besprechen.
+
+F. AAB HOCHLADEN UND INTERN TESTEN
+1. Im Release die Wetter-Tagebuch-V1.5.aab hochladen.
+2. Release-Notizen: "V1.5: Direkter Google-Kalenderzugriff, Android-16-
+   Anpassungen und interne Play-Store-Bereitstellung."
+3. Verlangte Play-Console-Prüfungen/Aufgaben ausfüllen. Die vorhandene
+   Datenschutzhinweise-Seite ist eine Grundlage, noch keine vollständig
+   ausgefüllte Datenschutzerklärung für eine öffentliche Veröffentlichung.
+   Bei Kontakt-/Betreiberangaben keine Fantasiedaten eintragen.
+4. Prüfen und internen Test starten. Es kann etwas dauern, bis der
+   Test-Link verfügbar ist. Im Tab Tester den Teilnahme-Link kopieren.
+5. Auf dem Handy mit einem zugelassenen Google-Konto den Teilnahme-Link
+   öffnen, akzeptieren und im Play Store installieren/aktualisieren.
+   Falls Play nur "Öffnen" anzeigt oder Update nicht angeboten wird:
+   nicht deinstallieren; Signatur, VersionCode, Testkonto und Track prüfen.
+   Play benötigt für jedes spätere Update einen höheren versionCode.
+6. In Wetter – Tagebuch > Über die App V1.5 kontrollieren.
+7. In Google Cloud Console bei der Android-OAuth-Client-ID Paketkennung
+   de.stobi153.wetter.nativeapp und SHA-1 des App-Signaturzertifikats prüfen.
+   Wenn der vorhandene Schlüssel korrekt importiert ist, muss der
+   Fingerabdruck gleich bleiben. Der Upload-Key ist hierfür NICHT maßgeblich.
+8. Drive-Synchronisation, lokale Messhistorie, Widget, Erinnerungen testen.
+   Neue Play-Installationen: Benachrichtigungs- und ggf. genaue Alarm-
+   Berechtigung unter Wetter > Erinnerungen bewusst erlauben.
+9. Spätere Releases: neue AAB erstellen, auf demselben Test-Track hochladen,
+   Release ausrollen; Updates erfolgen über den Play Store.
+
+G. GOOGLE KALENDER – NEU V1.5
+1. https://console.cloud.google.com/ öffnen, bisheriges Wetter-Projekt wählen.
+2. APIs und Dienste > Bibliothek > Google Calendar API aktivieren.
+   Google Tasks API gegebenenfalls ebenfalls aktiviert lassen.
+3. Google Auth Platform > Datenzugriff: zwei neue Lese-Scopes ergänzen:
+   https://www.googleapis.com/auth/calendar.calendarlist.readonly
+   https://www.googleapis.com/auth/calendar.events.readonly
+   Für Tasks wie bisher https://www.googleapis.com/auth/tasks.readonly
+   Testnutzer (unter Zielgruppe) wie bisher freigeben. Wenn Google eine
+   Prüfung/Freigabe verlangt, nicht die Drive-Berechtigungen entfernen.
+4. In der APK: Einstellungen > Aktuelles Wetter > Homescreen-Widgets.
+   "Nächsten Kalendertermin anzeigen" aktivieren; als Quelle
+   "Google Kalender (direkt)" statt "Android-Kalender (lokal)" wählen.
+5. Google Kalender verbinden / Kalender auswählen antippen.
+   Google-Konto auswählen, Lesezugriff ausdrücklich gewähren.
+6. Aktualisieren lassen, bis die Liste geladen ist. Alle lesbaren Kalender
+   sind standardmäßig eingeschlossen, auch geteilte oder ausgeblendete
+   Kalender, soweit Google Lesen erlaubt. Alternativ "Alle lesbaren
+   Google-Kalender verwenden" ausschalten und einzeln auswählen > speichern.
+   Diese Google-Kalenderauswahl gilt für beide Widget-Größen.
+7. Zur Widget-Konfiguration zurück. Nach Wunsch ganztägige Termine,
+   Feiertage und Kalenderwochen einschalten. Widget speichern.
+8. Beide Widget-Größen wählen den zeitlich nächsten Termin über die
+   ausgewählten Kalender. Wiederholungen werden als einzelne Instanzen
+   gelesen; gelöschte, abgesagte und selbst abgelehnte Termine werden
+   ausgeschlossen. Daten stammen aus einem lokalen Cache mit 30-Tage-
+   Vorschau. Aktualisierung ungefähr alle 30 Minuten, wenn Android es
+   zulässt und Internet vorhanden ist. Teildaten/alte Daten werden
+   gekennzeichnet. Bei Verbindungsproblemen die Google-Freigabe erneuern.
+9. Die lokale Android-Kalenderquelle und Diagnose aus V1.4 bleiben erhalten.
+   Die Google-Kalenderverbindung ist freiwillig und getrennt von Drive/Tasks.
+
+H. WEBAPP V1.5 (PC und optional Android)
+1. Wetter_Web_Update_V1.5.zip entpacken.
+2. index.html, sw.js, manifest.webmanifest, datenschutz.html und die
+   drei wettertagebuch-icon-*.png ins bisherige Pages-Verzeichnis
+   hochladen; diese Anleitung nicht auf die Website hochladen.
+3. Pages-Deployment abwarten, App öffnen > Update annehmen.
+4. Einstellungen > Kalender & Aufgaben: Google Kalender und Google Tasks
+   nach Wunsch einzeln verbinden. Beide nutzen freiwillige Lese-Scopes.
+   Der bisherige zentrale Web-OAuth-Client und erlaubte JavaScript-Origin
+   bleiben erhalten. Google Calendar und Tasks API müssen aktiv sein.
+   Kalender können einzeln ausgewählt, Ganztag/Feiertage/Wochen gefiltert
+   werden. Termine und Aufgaben erscheinen bei verbundenen Diensten auch
+   in der Übersicht. Zugriffstoken und private Kalender-/Tasks-Daten
+   bleiben nur im Speicher des geöffneten Tabs, nicht in Drive.
+   Beim erneuten Öffnen ist eine Freigabe erforderlich. Keine nativen
+   Widgets und keine garantierten Erinnerungen bei geschlossener WebApp.
+
+I. VOR ÖFFENTLICHER VERÖFFENTLICHUNG
+   Interner Test = privater Teilnehmerkreis (max. 100). Bei neuem
+   persönlichen Konto für öffentliche Veröffentlichung: in der Regel
+   geschlossener Test mit 12 Teilnehmern über 14 zusammenhängende Tage
+   und Antrag auf Produktionszugang. Vorher echte Datenschutzerklärung
+   mit Betreiber/Kontakt, Datensicherheitsformular, Store-Listing,
+   Screenshots, Content-Rating und ggf. weitere Play-Anforderungen
+   ausfüllen. Google OAuth-Verifizierung ist ein separater Vorgang,
+   besonders für Calendar/Tasks. Open-Meteo kostenlose API nur für
+   nichtkommerzielle Nutzung; Limits/Lizenz vor öffentlichem Start prüfen.
+   Keine Garantie auf Zulassung oder Warnfreiheit durch die Signierung.
+
+Offizielle Hilfe:
+https://support.google.com/googleplay/android-developer/answer/6112435?hl=de
+https://developer.android.com/studio/publish/app-signing?hl=de
+https://support.google.com/googleplay/android-developer/answer/9845334?hl=de
+https://support.google.com/googleplay/android-developer/answer/14151465?hl=de
+
+TESTSTATUS: Quellcode, lokale Logik, Datenmodelle, Java-Syntax und
+Build-Workflow geprüft. Tatsächlicher Gradle-/AAB-Build, Play-Console-
+Import, Android-16-Darstellung, Play-Installation und Live-Google-
+Kalenderzugriff müssen im echten GitHub-/Google-Konto getestet werden.
