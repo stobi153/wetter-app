@@ -1,0 +1,88 @@
+WETTER – TAGEBUCH V1.6.1
+Update vom 24.12.2026 · Version 1.6.1 · Android versionCode 17
+
+NEU
+• Regen- bzw. Niederschlagswahrscheinlichkeit in Blau direkt unter jedem
+  Wettersymbol der 24-Stunden-Vorhersage und der stündlichen Tagesdetailansicht.
+  Quelle: vorhandene Open-Meteo-Stundenwerte. 0% bleibt 0%, fehlende Werte zeigen „–“.
+  Beim aktuellen Wetter werden die Werte der Stunde zur aktuellen Beobachtung
+  angezeigt (Open-Meteo bezieht die Wahrscheinlichkeit auf die vorangegangene
+  Stunde am jeweiligen Stunden-Zeitstempel).
+• V1.6 muss NICHT vorher installiert werden: alle V1.6-Änderungen sind enthalten.
+• 38 eigene farbige, lokal enthaltene Wettersymbole (Tag/Nacht, Wetterart und Intensität).
+• Einheitliche Symbole für Startseite, Wetterdetails, 24 Stunden, 10 Tage, Tagesdetails
+  und beide Android-Widgets. WMO-Zuordnung gemäß Open-Meteo (29 Codes plus Unbekannt).
+• Leichter, teiltransparenter grauer Kreis beim Widget; an die vorhandene Darstellung
+  angepasst. Widget-Größe, Transparenzregler, Termine, Aufgaben und Erinnerungen bleiben.
+• Unbekannter Wettercode bzw. fehlende Daten: neutrales Fragezeichen statt falscher Wolke.
+• Symbole sind offline verfügbar; keine zusätzliche Netzabfrage.
+• Paketname, Signaturkonfiguration, private Drive-Datenbank, lokale Schlüssel und
+  bestehende Funktionen aus V1.5 bleiben unverändert.
+
+A. ANDROID – GOOGLE PLAY (INTERNER TEST)
+1. Vorsichtshalber JSON-Sicherung erstellen, die App NICHT deinstallieren.
+2. Wetter_Android_Update_V1.6.1.zip entpacken.
+3. Wetter_Android_Nativ_V1.6.1_Quellcode.zip unverändert ins bisherige
+   GitHub-Repository im Hauptverzeichnis hochladen (ZIP nicht entpacken).
+4. Aus demselben Paket die Datei wetter-android-native.yml in
+   .github/workflows/wetter-android-native.yml ersetzen.
+5. Die bisherigen Secrets WETTER_KEYSTORE_B64 und WETTER_KEYSTORE_PASSWORD
+   NICHT ändern. Kein neuer Schlüssel und keine neue App in Play Console.
+6. Actions > Wetter Android V1.6.1 - Google Play AAB > Run workflow.
+   Den gleichen Branch wie bei V1.5 auswählen. Der Build prüft Version, Quell-ZIP-
+   Hash, Wettergrafiken, Bundle-Manifest, SDK und Signatur.
+7. Bei grünem Lauf das Artifact Wetter-Tagebuch-V1.6.1-AAB herunterladen und
+   entpacken. Es enthält Wetter-Tagebuch-V1.6.1.aab (keine APK).
+8. In der bereits bestehenden App in Google Play Console:
+   Testen und veröffentlichen > Interner Test > neuen Release erstellen.
+   AAB hochladen. Release-Name: Wetter – Tagebuch V1.6.1
+   Versionshinweise (de-DE):
+   Niederschlagswahrscheinlichkeit direkt unter den Wettersymbolen der Stunden-
+   und Tagesvorhersage. Neue farbige Symbole in App und beiden Widgets.
+   Weiter > Speichern und veröffentlichen. Bestehende Testerliste weiter nutzen.
+9. Sobald Google den Release bereitstellt, im Play Store aktualisieren.
+   Der bisherige Einladungslink bleibt für den internen Test nutzbar.
+   Google Play kann nach erstmaliger Bereitstellung des Updates etwas Zeit benötigen.
+10. Nach dem Update: Einstellungen > Über die App: V1.6.1; Widget aktualisiert sich.
+    Wenn der Launcher noch alte Grafik zeigt, die App einmal öffnen und nach
+    der Aktualisierung des Wetters kurz warten. Die Widgets nicht vorschnell entfernen.
+
+B. PC-WEBAPP
+1. Wetter_Web_Update_V1.6.1.zip entpacken.
+2. Die bisherigen Web-Dateien im GitHub-Pages-Verzeichnis ersetzen:
+   index.html, sw.js, manifest.webmanifest, datenschutz.html und die drei
+   wettertagebuch-icon-*.png. Die Anleitung muss nicht mit hochgeladen werden.
+   Die neuen Wettersymbole sind komplett in index.html eingebettet, deshalb sind
+   keine zusätzlichen Ordner oder externen Downloads nötig.
+3. Nach dem neuen Pages-Deployment die bestehende installierte WebApp öffnen.
+   Update-Hinweis V1.6.1 bestätigen. Bei ausbleibendem Hinweis kurz warten und neu öffnen.
+   Niemals zum Update Website-Daten oder die Drive-Datenbank löschen.
+4. Über die App: V1.6.1. Ort und Messwerte sollten wie vorher vorhanden sein.
+
+B2. OPTIONAL: LOKALER WINDOWS-BUILD OHNE GITHUB ACTIONS
+Das innere Android-Quellcode-ZIP kann auch lokal entpackt und mit JDK 17,
+Android SDK API 36 / Build Tools 35.0.0 und Gradle 8.11.1 gebaut werden.
+:app:bundleRelease benötigt die bestehenden Umgebungsvariablen
+WETTER_KEYSTORE_FILE (Pfad zum Original-P12) und WETTER_KEYSTORE_PASSWORD.
+Die APK ist im neuen Prozess nicht erforderlich. Der erste Build benötigt
+Internet für die Bibliotheken, spätere Builds können mit --offline erfolgen.
+Keine Signaturdateien oder Passwort-TXT-Dateien in das Projekt kopieren.
+
+C. TESTEN
+• Startseite: aktuelles Symbol und Beschreibung passen zum angezeigten Wetter.
+• Wettervorhersage: Stundenleiste und Tagesliste mit farbigen Symbolen.
+• Prozentwerte direkt unter dem Wettersymbol, auch bei 0% oder 100%.
+• Gewählten Tag öffnen: 24 Stunden und alle Wetterdetails.
+• Widget 4×1 / 4×2: grauer Kreis, lesbare Symbole, Wetter-Klick öffnet Vorhersage.
+• Widget-Transparenz, Kalender, Tasks, Erinnerung, Drive-Abgleich und Messwerte.
+• Offline: zuletzt gespeicherter Stand und Symbole weiterhin sichtbar.
+
+Prüfstatus: Java-17-Syntax, WMO-Zuordnung/PNG-Gleichheit, JavaScript-Regression
+(24h/10 Tage/Tagesdetails, neue Stundenwahrscheinlichkeiten inklusive
+0/100% und fehlender Werte, Offline-Cache, Navigation, Trennung der Messwerte,
+Google-Kalender/Tasks) sowie ZIP- und Workflow-Preflight lokal geprüft.
+Der signierte AAB-Build erfolgt mit deinen bestehenden Secrets in GitHub Actions.
+Kein echter Android-Gerätetest und keine visuelle Prüfung in einem laufenden
+Browser in dieser Umgebung möglich. Nach Installation bitte auf deinem Gerät prüfen.
+
+Offizielle Wettercode-Dokumentation: https://open-meteo.com/en/docs
