@@ -1,0 +1,96 @@
+WETTER – TAGEBUCH V1.7
+Stand 29.12.2026 · Versionsname 1.7.0 · Android-Versionscode 18
+
+NEU
+• Bis zu 20 Wetterorte je Gerät speichern und oben in der Vorhersage wechseln.
+• Der bisherige Ort wird übernommen. Den Hauptort mit dem Stern in
+  Einstellungen > Aktuelles Wetter festlegen. Das Widget bleibt an diesem Ort,
+  auch wenn in der App ein anderer angesehen wird. Tippen auf Widget-Wetter
+  öffnet die Vorhersage für den Hauptort. Die App merkt sich die letzte Auswahl.
+• Wetterdaten werden pro Ort getrennt gehalten. Offline bleibt der jeweilige
+  zuletzt geladene Stand sichtbar. Nicht geladene Orte zeigen keine Fremddaten.
+• Google-Tasks-Bereich im 4×2-Widget um 5 dp vom unteren Rand abgerückt.
+• Einstellungen > Feedback: Google Play aufrufen oder E-Mail an
+  tobiworksds@gmail.com verfassen. Es wird nichts automatisch gesendet.
+• Direkter signierter AAB-Build in Android Studio ohne PowerShell.
+• Alle Änderungen von V1.6 und V1.6.1 enthalten.
+  Kalender, Tasks, Erinnerungen, Drive/WebDAV und Tagebuch bleiben bestehen.
+• Kein PayPal-Spendenbutton in diesem Release.
+
+A. LOKAL MIT ANDROID STUDIO (EMPFOHLEN)
+1. Android-Update-ZIP entpacken und daraus das Quellcode-ZIP in einen
+   neuen Ordner entpacken, z. B. C:\Users\stobi\Documents\AndroidBuild\Wetter-V1.7
+   Im Projektordner müssen settings.gradle, build.gradle und app liegen.
+2. Android Studio öffnen > Open > diesen Ordner auswählen > Trust Project.
+   Gradle-Sync abwarten. Bei Bedarf Gradle-Einstellungen öffnen:
+   File > Settings > Build, Execution, Deployment > Build Tools > Gradle.
+   Gradle distribution / Use Gradle from: lokale Installation auswählen.
+   Gradle home:
+   C:\Users\stobi\Documents\AndroidBuild\gradle-8.11.1-bin\gradle-8.11.1
+   (ohne \bin). Gradle JDK: JDK 17. SDK: Android 36.
+   Keine angebotene automatische AGP-Versionsänderung übernehmen.
+   Erneut Gradle synchronisieren. Der erste Import kann Internet benötigen.
+3. Build > Generate Signed Bundle / APK, Android App Bundle, Next.
+   Module: app.
+4. Choose existing: bisherige wetter-signierung.p12 auswählen (Pfad
+   ggf. manuell eintippen), Alias wetter, bisheriges Store- und
+   Schlüsselpasswort eingeben. Keine neue Schlüsseldatei erzeugen.
+5. Next > Build Variant release > Zielordner auswählen > Create/Finish.
+6. Im Build-Ergebnis auf Locate klicken. Abhängig vom gewählten Ziel
+   liegt die Datei im Release-Zielordner bzw. app/build/outputs/bundle/release.
+   Nur die aktuelle signierte .aab verwenden, keine APK.
+   Das Projekt erlaubt keine unvollständig konfigurierte Release-Signatur.
+   Passwörter und P12 nicht in den Quellcode oder ins Repository kopieren.
+
+B. ALTERNATIVE: GITHUB ACTIONS
+Das Android-Update-ZIP enthält weiterhin die bisherige Workflow-Alternative.
+1. Quellcode-ZIP unverändert ins bisherige Repository-Hauptverzeichnis laden.
+2. Mitgelieferte wetter-android-native.yml nach .github/workflows/ hochladen
+   bzw. vorhandene Datei ersetzen. Bisherige Wetter-Signatur-Secrets beibehalten.
+3. Actions > Wetter Android V1.7 - Google Play AAB > Run workflow.
+   Artifact herunterladen. Enthalten ist Wetter-Tagebuch-V1.7.aab.
+   Die Workflow-Prüfungen prüfen Version, Paket-ID, AAB und Signatur.
+
+C. PLAY CONSOLE
+1. Wetter – Tagebuch > Testen und veröffentlichen > Interner Test > Release.
+2. Neu erstellte signierte AAB hochladen. Bundle muss Version 18 (1.7.0) haben.
+3. Release-Name frei vergeben: Wetter – Tagebuch V1.7.
+   versionCode ist die rein technische aufsteigende Nummer. Beim nächsten
+   hochgeladenen Release muss sie wieder steigen. versionName ist die
+   lesbare Versionsnummer. Die App-ID und der App-Name bleiben unverändert.
+4. Versionshinweise, z. B.:
+   Mehrere Wetterorte mit direkter Auswahl in der Vorhersage.
+   Widget-Abstand verbessert und Feedback-Möglichkeiten hinzugefügt.
+5. Weiter > Änderungen prüfen > internen Test veröffentlichen.
+   Nach Bereitstellung im Play Store aktualisieren. Nicht deinstallieren.
+6. Erst nach erfolgreichem Test auf weiteren Track übernehmen.
+
+D. PC-WEBAPP
+Web-Update-ZIP entpacken. In das bestehende GitHub-Pages-Webverzeichnis
+index.html, sw.js, manifest.webmanifest, datenschutz.html und die drei
+PNG-Icons hochladen bzw. überschreiben. Unveränderten Repository-Pfad
+beibehalten. Vorhandene separate Konfigurationsdateien nicht löschen.
+Nach Veröffentlichung App öffnen und gegebenenfalls Auf Updates prüfen.
+App-Daten, bestehende OAuth-/Drive-Konfiguration nicht zurücksetzen.
+
+E. KURZER TEST NACH DEM UPDATE
+• Einstellungen > Über die App zeigt V1.7; Messwerte und Sync unverändert.
+• Bisheriger Wetterort vorhanden. Zweiten Ort hinzufügen. Wetteransicht:
+  verschiedene Orte auswählen, Temperatur/Details/DWD passend zum Ort.
+• Flugmodus: zwischen schon geladenen Orten wechseln, jeweiliger Cache
+  mit Zeitangabe; keine Messwerte verändert.
+• 4×2-Widget: Tasks mit zusätzlichem unteren Abstand; Hauptort bleibt
+  bei wechselnder App-Ansicht. Stern auf neuen Hauptort setzen, Widget prüfen.
+• Kalender, Tasks, Erinnerungen, Regenwahrscheinlichkeiten und Statistik
+  prüfen. Feedback öffnet E-Mail-Entwurf, Bewertung öffnet Play Store.
+  Eine Bewertung kann im internen Test ggf. noch nicht verfügbar sein.
+
+GEPRÜFT
+JS-Regressionstests mit Web- und Android-Bridge-Mocks: Ortsmigration,
+Mehrortauswahl, Offline-Cache, Neustart, verspätete Antworten,
+Hauptort/Widget-Trennung, Entfernen, Feedback, unveränderte Messwerte,
+24h/10 Tage, Tagesdetails, Regenwahrscheinlichkeit, DWD und Navigation.
+Java-17-Syntaxprüfung, XML-Prüfung, Symbol-/PNG-Integrität,
+ZIP-/Workflow-Prüfungen. Kein produktiv signiertes AAB in diesem Paket:
+Der echte Android-Studio-Build, die Installation und der Widget-Test
+erfolgen auf deinem PC/Handy mit deiner vorhandenen Signatur.
