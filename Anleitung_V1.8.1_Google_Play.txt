@@ -1,0 +1,95 @@
+WETTER – TAGEBUCH V1.8.1
+Android Studio / Google Play / Web-App
+Stand: 02.01.2027
+
+1. BEHOBENER GRADLE-FEHLER
+Der Android-Studio-Log von V1.8 zeigt Gradle 9.6.0.
+Das Android Gradle Plugin 8.10.1 greift auf eine interne API zu,
+die in Gradle 9.6.0 entfernt wurde (InternalProblems).
+Das ist kein Signaturfehler.
+V1.8.1 enthält den offiziellen Gradle Wrapper 8.11.1 samt
+Prüfsumme der Distribution sowie einen Versionsschutz im Projekt.
+Es bleibt bei AGP 8.10.1, Gradle 8.11.1, JDK 17 und Android SDK 36.
+
+2. ANDROID STUDIO – EINMALIG PRÜFEN
+- Alte V1.8-Projektansicht schließen.
+- Die neue Quellcode-ZIP in einen FRISCHEN Ordner entpacken.
+- File > Open: genau den Ordner mit settings.gradle,
+  build.gradle, gradlew.bat und app öffnen (nicht tools oder app).
+- File > Settings > Build, Execution, Deployment > Build Tools
+  > Gradle: Gradle distribution auf Wrapper bzw. gradle-wrapper.properties
+  stellen. Alternativ Local installation und genau diesen Ordner wählen:
+  C:\Users\stobi\Documents\AndroidBuild\gradle-8.11.1-bin\gradle-8.11.1
+  (nicht den bin-Unterordner). Falls der Ordner inzwischen verschoben
+  wurde, den tatsächlichen Gradle-8.11.1-Ordner verwenden.
+- Gradle JDK: JDK 17 auswählen.
+- Apply/OK; File > Sync Project with Gradle Files.
+- Automatische Upgrade-Vorschläge für Gradle und AGP ablehnen.
+- Beim ersten Wrapper-Start können Downloads nötig sein; vorhandene
+  lokale Installation ist eine Alternative. Alle Android-Abhängigkeiten
+  müssen einmal verfügbar sein, vollständiger Offline-Build erst danach.
+- Falls nötig: im Projektordner im Studio-Terminal
+    .\gradlew.bat --version
+  prüfen. Erwartet: Gradle 8.11.1.
+
+3. AAB ERSTELLEN
+- Build > Generate Signed Bundle / APK (oder Generate Signed App Bundle).
+- Android App Bundle auswählen; Modul WetterAndroid.app.
+- Vorhandene wetter-signierung.p12 auswählen; Keystore-Passwort eingeben.
+- Key alias: wetter; Key password: bisheriges Schlüsselpasswort.
+- Next: release auswählen, Zielordner merken; Create/Finish.
+- Im Erfolgsdialog Locate verwenden. Je nach Studio-Ausgabeort liegt
+  die AAB im gewählten Zielordner oder in app/build/outputs/bundle/release.
+- Die identische Signaturdatei behalten; keine neue erzeugen.
+- Play Console: interner Test > neuen Release erstellen > AAB hochladen.
+  Versionsname: 1.8.1, Versionscode: 20.
+  Paket: de.stobi153.wetter.nativeapp (unverändert).
+- Release-Name frei wählbar, z. B. Wetter – Tagebuch V1.8.1.
+- Falls Versionscode 20 bereits hochgeladen wurde, nicht erneut verwenden.
+
+4. PC/WEB
+Web-ZIP entpacken und die enthaltenen Web-Dateien im bestehenden
+wetter-app GitHub-Pages-Repository ersetzen. Die TXT-Anleitung muss
+nicht hochgeladen werden. Keine neue Pages-URL und keine Neuinstallation.
+Bestehende Einstellungen, OAuth und Messdaten sollen erhalten bleiben.
+Update in der App bestätigen, sobald es angezeigt wird.
+Vor jedem Update ist eine JSON-Sicherung empfehlenswert.
+
+5. NEU IN V1.8.1
+- Horizontales Wischen zwischen den eingestellten Favoriten.
+  Scrollbare Bereiche, Eingaben, Dialoge und vertikales Scrollen
+  bleiben vorrangig. Am ersten/letzten Favoriten endet die Navigation.
+- Wetterrückblick und Vergleich als zusätzliche Statistikansichten.
+  Historische Open-Meteo ECMWF-IFS-Daten ab 2017, nach Ort, Jahr und
+  Monat auswählbar. Temperatur, Niederschlag und Niederschlagstage,
+  Wind und Böen, Schnee, Sonnenschein und weitere Kennzahlen.
+  Daten nach Bedarf laden, getrennt lokal zwischenspeichern.
+  Modellwerte sind keine eigenen Stationsmessungen; keine automatischen
+  Tagebucheinträge, keine Änderung der Drive-Sync-Daten. Vergleich nur
+  bei gemeinsamen vorhandenen Datumswerten; die Zeitfenster können sich
+  bei Tag-/Nachttemperaturen und Kalender-Tagesextremen unterscheiden.
+- 10-Tage-Prognose: links Temperatur um 06 Uhr, Mitte Tagesmaximum,
+  rechts Minimum in der folgenden Nacht (22 bis 06 Uhr am nächsten Tag).
+  Die API liefert elf Tage, angezeigt werden zehn.
+  Lokale Zeit des Wetterortes; Farbskala kontinuierlich von dunkelblau
+  bei Frost zu hellblau, orange, rot und dunkelrot bei Hitze.
+  Fehlende Werte werden nicht geschätzt.
+- Bisherige V1.8-Funktionen, Paketname und Signatur bleiben erhalten.
+
+6. PRÜFSTATUS
+Gradle-Wrapper und Distribution-Prüfsummen kontrolliert; Java-Quellcode
+syntaktisch geparst, Android-Ressourcen kompiliert und gelinkt.
+Logiktests und Browserprüfung mit Smartphone-/PC-Breiten bestanden,
+einschließlich Touch-Wischgesten und historischen Original-API-Daten
+(365 Tage Berlin 2025). Ein vollständiger Release-Build konnte in der
+Testumgebung nicht bestätigt werden, da Java die Maven-/Google-
+Abhängigkeiten wegen einer abgewiesenen Netzwerkverbindung nicht laden
+konnte. Die signierte AAB erzeugst du wie gewohnt in Android Studio.
+Native Gerätefunktionen bitte im internen Play-Track auf dem Handy testen.
+
+7. OPTIONAL: GITHUB ACTIONS
+Nur falls du statt Studio bauen willst: neue Quellcode-ZIP ins
+Android-Repository hochladen und die beigefügte YML-Datei unter
+.github/workflows/wetter-android-native.yml ersetzen.
+Vorhandene Secrets unverändert lassen. Workflow manuell starten.
+Die Quellcode-ZIP muss unverändert sein (die YML prüft SHA-256).
