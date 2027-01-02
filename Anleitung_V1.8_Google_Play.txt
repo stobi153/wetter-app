@@ -1,0 +1,93 @@
+WETTER – TAGEBUCH V1.8
+Stand 01.01.2027 · Versionsname 1.8.0 · Android-Versionscode 19
+
+NEU
+• Ortsauswahl in der Wettervorhersage mit eigenem Glass-Dialog statt
+  Android-Standardauswahl. Der Hauptort fürs Widget ist markiert.
+• Neues helles Symbol aus dem Icon-Entwurf von Feuerschwanz:
+  App, App-Kopf, installierte WebApp, Launcher und Benachrichtigungsbild.
+  Android bestimmt das kleine Statusleistensymbol weiterhin selbst
+  aus der monochromen Benachrichtigungsgrafik.
+• Beide Android-Widgets: Tippen auf Messhinweis bestätigt die darin
+  enthaltenen fälligen Erinnerungen und entfernt die zugehörigen
+  Systembenachrichtigungen. Tippen auf Benachrichtigung bestätigt die
+  entsprechende Erinnerung im Widget. Andere Erinnerungen bleiben aktiv.
+  Am nächsten Kalendertag beginnt die Erinnerung neu.
+  Nicht gespeicherte Messwerte bleiben fehlend, auch nach Bestätigung.
+• Einstellungen > App unterstützen: freiwilliger PayPal-Link
+  https://www.paypal.me/TobiS15031991. Keine gesperrten Funktionen,
+  keine Vorteile für Zahlende. Link öffnet extern, keine automatische Zahlung.
+• V1.7-Funktionen und Datenstruktur, App-ID, Signatur bleiben unverändert.
+
+A. LOKAL MIT ANDROID STUDIO (EMPFOHLEN)
+1. Quellcode-ZIP in einen neuen Ordner entpacken (z. B. Wetter-V1.8).
+   Ordner mit settings.gradle, build.gradle und app auswählen, NICHT tools.
+2. Android Studio > Open > Projektordner > Trust Project.
+   Gradle-Sync abwarten. Bei Bedarf dieselbe Gradle-Konfiguration wie V1.7
+   verwenden: Gradle 8.11.1, JDK 17, Android SDK 36. Gradle-Ordner ohne bin.
+3. Build > Generate Signed Bundle / APK > Android App Bundle.
+   Module: app.
+4. Choose existing: bisherige wetter-signierung.p12; Alias wetter.
+   Bisherige Store- und Key-Passwörter eingeben. Keine neue Signatur erzeugen.
+5. Next > release > Zielordner wählen > Create/Finish.
+6. Im Build-Ergebnis auf Locate klicken. Nur die neue signierte AAB hochladen.
+   Je nach Zielauswahl liegt sie dort bzw. unter app/build/outputs/bundle/release.
+   Zugangsdaten bleiben auf deinem PC und gehören nicht in die Projektdateien.
+
+B. PLAY CONSOLE
+1. Wetter – Tagebuch > Interner Test > neuen Release erstellen.
+2. Neue AAB hochladen. Paket: de.stobi153.wetter.nativeapp.
+   Versionscode: 19, Versionsname: 1.8.0.
+3. Release-Name: Wetter – Tagebuch V1.8.
+   Versionshinweise:
+   - Neues App-Symbol und Ortsauswahl im Glass-Design.
+   - Widget- und System-Erinnerungen aufeinander abgestimmt.
+   - Freiwillige Unterstützung über PayPal.
+4. Weiter > prüfen > speichern und veröffentlichen. Nach Bereitstellung im
+   Play Store aktualisieren (nicht deinstallieren).
+5. Optional: Neues 512×512-Icon separat im Store-Eintrag hochladen.
+   Das Launcher-Icon innerhalb der App ändert sich bereits mit dem Update.
+
+C. PC-WEBAPP
+Web-Update-ZIP entpacken. index.html, sw.js, manifest.webmanifest,
+datenschutz.html und drei PNG-Icons im bestehenden GitHub-Pages-Webverzeichnis
+überschreiben. Keine separaten Konfigurationsdateien entfernen.
+App öffnen > auf Updates prüfen > aktualisieren.
+Der Browser/Launcher kann sein Symbol zwischenspeichern; ggf. die installierte
+WebApp schließen und wieder öffnen. App-Daten nicht löschen.
+
+D. ALTERNATIVE: GITHUB ACTIONS
+Nur falls du den bisherigen Workflow weiter verwenden möchtest:
+Wetter_Android_Update_V1.8.zip entpacken, Quellcode-ZIP unverändert ins
+Repository-Hauptverzeichnis hochladen, wetter-android-native.yml unter
+.github/workflows/ ersetzen, vorhandene Signatur-Secrets beibehalten.
+Actions > Wetter Android V1.8 - Google Play AAB > Run workflow.
+Das Artifact enthält Wetter-Tagebuch-V1.8.aab.
+
+E. TEST AUF ANDROID
+• Beide Widget-Größen prüfen. Tages- und Nacht-Erinnerung zu zwei
+  unterschiedlichen Uhrzeiten aktivieren. App schließen.
+• Wenn Systembenachrichtigung UND Widget-Hinweis sichtbar sind:
+  Widget antippen. Richtige Eingabe öffnet sich, Hinweis und dazugehörige
+  Systembenachrichtigung verschwinden. Ohne Speichern abbrechen:
+  Messwert muss weiterhin fehlen. Die nächste getrennte Erinnerung bleibt aktiv.
+• Zweiter Test: Systembenachrichtigung antippen. Der dazugehörige Hinweis
+  im Widget verschwindet. Auch bei zuvor geöffneter App testen.
+• Einmal-täglich-Modus und Tageswechsel prüfen; Testbenachrichtigung
+  darf keine echte tägliche Erinnerung bestätigen.
+• Wetterorte wechseln, Hauptort des Widgets prüfen, Dialog über Zurück
+  und X schließen. Helles/dunkles Design, ggf. Tablet.
+• PayPal-Link unter Einstellungen öffnen, Empfänger auf der PayPal-Seite
+  kontrollieren. Für den Test keine Zahlung nötig.
+• Drive/WebDAV, Kalender, Tasks, Tagebuch und Statistik kurz kontrollieren.
+
+GEPRÜFT
+Java-17-Syntaxanalyse; Java-Logiktests zur Bestätigung und zur Auswahl
+aller Kombinationen der drei Erinnerungen, neuen Kalendertag und
+Messstatus; JS-Regressionstests mit Web- und Android-Bridge-Mocks für
+Ortswechsel, Dialog, Cache, Wetterdaten, Kalender, Tasks und PayPal-Link;
+PNG-, XML-, ZIP- und GitHub-Vorprüfungen. Signierter Android-Build und
+Geräte-/Launcher-Tests erfolgen bei dir. Es wurde keine echte Zahlung
+ausgeführt. Vor öffentlicher Freigabe müssen Zahlungsbedingungen,
+steuerliche Behandlung, Datenschutzhinweise und Wetterdatenlizenz
+für den tatsächlichen Betrieb geklärt sein.
